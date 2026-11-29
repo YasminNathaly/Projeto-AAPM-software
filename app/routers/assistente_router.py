@@ -92,7 +92,7 @@ def buscar_produtos(nome: str = "") -> list[dict]:
     """
     db = SessionLocal()
     try:
-        query = db.query(Produto)
+        query = db.query(Produto).filter(Produto.arquivado.is_(False))
         if nome:
             query = query.filter(Produto.nome.ilike(f"%{nome}%"))
         produtos = query.order_by(Produto.id.desc()).limit(10).all()
@@ -117,7 +117,7 @@ def consultar_estoque_baixo(limite: int = 5) -> list[dict]:
     db = SessionLocal()
     try:
         produtos = (
-            db.query(Produto)
+            db.query(Produto).filter(Produto.arquivado.is_(False))
             .filter(Produto.estoque <= limite)
             .order_by(Produto.estoque.asc())
             .limit(10)

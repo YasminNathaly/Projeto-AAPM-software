@@ -7,9 +7,10 @@
  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600..900&display=swap" rel="stylesheet">
  
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
  
   <style>
     
@@ -31,15 +32,15 @@
       --whatsapp-color: #25D366;
       --whatsapp-hover: #1ebd5b;
  
-      --text-main: #ffffff;
-      --text-muted: rgba(255, 255, 255, 0.64);
-      --text-dark: rgba(255, 255, 255, 0.5);
+      --text-main: #e9dcc8;
+      --text-muted: #beaf9b;
+      --text-dark: #a29482;
  
       --success: #1fbf82;
       --warning: #f59e0b;
       --danger: #ef4444;
  
-      --header-height: 76px;
+      --header-height: 104px;
       --radius-sm: 10px;
       --radius: 16px;
       --radius-lg: 22px;
@@ -80,9 +81,13 @@
       background-attachment: fixed;
     }
  
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', 'Inter', sans-serif; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Nunito', 'Arial Rounded MT Bold', sans-serif; }
  
-    html { scroll-behavior: smooth; scroll-snap-type: y mandatory; }
+    html {
+      font-size: 112.5%;
+      scroll-behavior: smooth;
+      scroll-snap-type: y proximity;
+    }
  
     body {
       background-color: var(--bg-main);
@@ -101,7 +106,7 @@
       position: fixed;
       top: 0; left: 0;
       width: 100vw; height: 100vh;
-      z-index: 9998;
+      z-index: 0;
       mix-blend-mode: screen;
       pointer-events: none;
       opacity: 1;
@@ -133,68 +138,19 @@
       color: var(--text-main);
     }
  
-    .logo-brand-svg {
-      height: 42px;
+    .brand-image {
+      height: 68px;
       width: auto;
       display: block;
       border-radius: 8px;
       box-shadow: 0 4px 14px rgba(201, 162, 75, 0.4);
       transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
     }
-    .brand-logo:hover .logo-brand-svg { box-shadow: 0 6px 18px rgba(201, 162, 75, 0.55); transform: translateY(-1px); }
+    .brand-logo:hover .brand-image { box-shadow: 0 6px 18px rgba(201, 162, 75, 0.55); transform: translateY(-1px); }
 
-    /* Assinatura ao lado do logo */
-    .brand-wordmark {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 2px;
-      padding-left: 14px;
-      border-left: 1px solid var(--border-color);
-      line-height: 1;
-    }
-    .brand-wordmark-text {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 1.5rem;
-      letter-spacing: 0.09em;
-      background: linear-gradient(90deg, #f0d58a 0%, #b58a2c 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      color: #c9a24b;
-      position: relative;
-      width: fit-content;
-    }
-    .brand-wordmark-text::after {
-      content: '';
-      position: absolute;
-      left: 0; bottom: -3px;
-      width: 100%; height: 2px;
-      border-radius: 2px;
-      background: linear-gradient(90deg, #f0d58a 0%, #b58a2c 100%);
-      transform: scaleX(0.35);
-      transform-origin: left;
-      transition: transform 0.35s var(--ease);
-      opacity: 0.85;
-    }
-    .brand-logo:hover .brand-wordmark-text::after { transform: scaleX(1); }
-    .brand-wordmark-sub {
-      font-size: 0.6rem;
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--text-dark);
-      margin-top: 4px;
-    }
-    @media (max-width: 600px) {
-      .brand-wordmark { padding-left: 10px; }
-      .brand-wordmark-text { font-size: 1.2rem; }
-      .brand-wordmark-sub { display: none; }
-    }
- 
     .header-location {
       font-size: 0.7rem;
-      font-weight: 600;
+      font-weight: 750;
       letter-spacing: 0.16em;
       color: var(--text-dark);
       text-transform: uppercase;
@@ -206,7 +162,7 @@
       position: relative;
       display: flex;
       align-items: center;
-      max-width: 46vw;
+      max-width: 50vw;
     }
 
     .top-nav {
@@ -214,7 +170,7 @@
       align-items: center;
       gap: 0.25rem;
       background: var(--bg-surface-hover);
-      padding: 5px;
+      padding: 7px;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border-color);
       overflow-x: auto;
@@ -262,12 +218,13 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 18px;
-      color: var(--text-muted);
+      padding: 16px 22px;
+      color: var(--text-main);
       text-decoration: none;
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
+      font-size: 1.08rem;
+      line-height: 1.4;
+      font-weight: 750;
+      letter-spacing: 0.015em;
       border-radius: var(--radius-pill);
       transition: color 0.25s var(--ease), background 0.25s var(--ease), transform 0.2s var(--ease);
       cursor: pointer;
@@ -280,11 +237,11 @@
     .header-user-area { display: flex; align-items: center; gap: 0.85rem; }
  
     .user-box { display: flex; align-items: center; gap: 8px; }
-    .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: #14110a; display: flex; align-items: center; justify-content: center; font-size: 0.68rem; font-weight: 700; }
-    .user-name { font-size: 0.75rem; font-weight: 600; }
+    .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: #14110a; display: flex; align-items: center; justify-content: center; font-size: 0.68rem; font-weight: 800; }
+    .user-name { font-size: 0.75rem; font-weight: 750; }
  
     .icon-btn {
-      width: 38px; height: 38px;
+      width: 46px; height: 46px;
       display: flex; align-items: center; justify-content: center;
       border-radius: 50%;
       border: 1px solid var(--border-color);
@@ -303,31 +260,23 @@
     html[data-theme="light"] .icon-btn .icon-sun { display: none; }
     html[data-theme="light"] .icon-btn .icon-moon { display: block; }
 
-    .icon-btn .icon-sun,
-    .icon-btn .icon-moon {
-      transition: transform 0.45s var(--ease), opacity 0.35s var(--ease);
-    }
-    .icon-btn.spin .icon-sun,
-    .icon-btn.spin .icon-moon {
-      transform: rotate(180deg) scale(0.4);
-      opacity: 0;
+    .theme-transition-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10002;
+      pointer-events: none;
+      background: #c9a24b;
+      clip-path: circle(0);
     }
 
-    @keyframes logoTogglePulse {
-      0%   { transform: scale(1);    box-shadow: 0 4px 14px rgba(201, 162, 75, 0.4); }
-      40%  { transform: scale(1.22); box-shadow: 0 0 0 10px rgba(201, 162, 75, 0.32), 0 4px 14px rgba(201, 162, 75, 0.55); }
-      100% { transform: scale(1);    box-shadow: 0 4px 14px rgba(201, 162, 75, 0.4); }
-    }
-    .logo-brand-svg.pulse { animation: logoTogglePulse 0.9s var(--ease); }
- 
     .btn-auth {
-      padding: 9px 20px;
+      padding: 13px 22px;
       border: 1px solid var(--text-main);
       border-radius: var(--radius-pill);
       background: var(--text-main);
       color: var(--bg-main);
       font-size: 0.75rem;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.05em;
       cursor: pointer;
       transition: all 0.25s var(--ease);
@@ -391,9 +340,9 @@
       background: linear-gradient(135deg, #f0d58a, #a8842f);
       box-shadow: 0 0 28px rgba(201, 162, 75, 0.55);
       color: #14110a;
-      font: 700 1.3rem/1 'Cinzel', serif;
+      font: 800 1.3rem/1 'Nunito', 'Arial Rounded MT Bold', sans-serif;
     }
-    .loader-title { font: 600 0.82rem/1 'Poppins', sans-serif; letter-spacing: 0.16em; text-transform: uppercase; }
+    .loader-title { font: 750 0.82rem/1 'Nunito', 'Arial Rounded MT Bold', sans-serif; letter-spacing: 0.16em; text-transform: uppercase; }
     .loader-track { width: 150px; height: 3px; overflow: hidden; border-radius: 99px; background: rgba(255, 255, 255, 0.16); }
     .loader-track span { display: block; width: 45%; height: 100%; border-radius: inherit; background: #c9a24b; animation: loaderProgress 0.85s ease-in-out forwards; }
     @keyframes loaderReveal { from { opacity: 0; } to { opacity: 1; } }
@@ -471,12 +420,12 @@
  
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .reveal, .reveal-stagger > *, .hero-bg { transition: none !important; opacity: 1 !important; transform: none !important; }
+      .reveal, .reveal-stagger > * { transition: none !important; opacity: 1 !important; transform: none !important; }
     }
  
     .page-title-box { padding: 0 7vw; }
     .page-title-box h2 {
-      font-family: 'Bebas Neue', sans-serif;
+      font-family: 'Nunito', 'Arial Rounded MT Bold', sans-serif;
       font-size: clamp(2.2rem, 4vw, 2.9rem);
       letter-spacing: 0.03em;
       line-height: 1;
@@ -516,7 +465,7 @@
       padding: 0.8rem 1.5rem;
       border-radius: var(--radius-pill);
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 750;
       letter-spacing: 0.04em;
       border: none;
       cursor: pointer;
@@ -538,7 +487,7 @@
     }
     .btn-ghost:hover { color: var(--text-main); border-color: var(--text-muted); }
  
-    .btn-whatsapp { background-color: var(--whatsapp-color); color: #06210f; font-weight: 700; }
+    .btn-whatsapp { background-color: var(--whatsapp-color); color: #06210f; font-weight: 800; }
     .btn-whatsapp:hover { background-color: var(--whatsapp-hover); transform: translateY(-2px); }
  
     .icon-circle {
@@ -549,7 +498,7 @@
     .icon-circle svg { width: 100%; height: 100%; }
  
     .form-group { display: flex; flex-direction: column; gap: 7px; }
-    .form-group label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; color: var(--text-muted); text-transform: uppercase; }
+    .form-group label { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; color: var(--text-muted); text-transform: uppercase; }
     .form-control {
       background: var(--bg-surface-hover);
       border: 1px solid var(--border-color);
@@ -575,7 +524,7 @@
       text-transform: uppercase;
       letter-spacing: 0.14em;
       color: var(--primary);
-      font-weight: 700;
+      font-weight: 800;
     }
  
     tbody tr { background: var(--bg-card-2); transition: background-color 0.2s var(--ease), transform 0.2s var(--ease); }
@@ -592,123 +541,230 @@
       padding: 5px 10px;
       border-radius: var(--radius-pill);
       font-size: 0.74rem;
-      font-weight: 600;
+      font-weight: 750;
       border: 1px solid var(--primary-soft-border);
     }
  
-    .status-tag { padding: 0.24rem 0.7rem; border-radius: var(--radius-pill); font-size: 0.7rem; font-weight: 600; display: inline-block; }
+    .status-tag { padding: 0.24rem 0.7rem; border-radius: var(--radius-pill); font-size: 0.7rem; font-weight: 750; display: inline-block; }
     .status-tag.active { background: rgba(31, 191, 130, 0.14); color: var(--success); border: 1px solid rgba(31, 191, 130, 0.3); }
     .status-tag.inactive { background: rgba(239, 68, 68, 0.14); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
     .status-tag.warning { background: rgba(245, 158, 11, 0.14); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
  
     .hero-container {
-      position: relative;
-      width: 100%;
-      height: min(88vh, 760px);
-      min-height: 560px;
-      overflow: hidden;
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: center;
-      cursor: grab;
+      column-gap: clamp(1.5rem, 4vw, 5rem);
+      row-gap: clamp(1.5rem, 4vh, 3rem);
+      min-height: clamp(540px, 79vh, 820px);
+      padding: clamp(2.5rem, 6vh, 5rem) max(7vw, calc((100% - 1660px) / 2)) 1.8rem;
+      overflow: hidden;
+      isolation: isolate;
+      position: relative;
       scroll-snap-align: start;
       scroll-margin-top: var(--header-height);
     }
-    .hero-container.dragging { cursor: grabbing; }
- 
-    .hero-bg-wrapper {
-      position: absolute; top: -3%; left: -6%; width: 112%; height: 106%; z-index: 1;
-      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: transform;
+
+    html[data-theme="light"] .hero-container {
+      background: #0b0908;
+      border-bottom: 1px solid #b68a46;
     }
-    .hero-bg-wrapper.no-transition { transition: none; }
- 
-    .hero-bg {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      background-size: cover; background-position: center;
-      opacity: 0; transform: scale(1.08);
-      transition: opacity 1.4s var(--ease), transform 8s ease-out;
+
+    .hero-background-video,
+    .hero-container::before {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
     }
- 
-    .hero-bg.active { opacity: 1; transform: scale(1); }
-    .hero-overlay {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      background: linear-gradient(180deg, rgba(6, 6, 10, 0.55) 0%, rgba(6, 6, 10, 0.72) 45%, rgba(6, 6, 10, 0.96) 100%),
-                  linear-gradient(90deg, rgba(6, 6, 10, 0.65) 0%, rgba(6, 6, 10, 0.15) 55%);
-      z-index: 2;
-    }
- 
-    .hero-inner {
-      position: relative; z-index: 3;
+
+    html[data-theme="light"] .hero-background-video,
+    html[data-theme="light"] .hero-container::before { mask-image: none; }
+
+    .hero-background-video {
       width: 100%;
-      padding: 0 7vw;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+    }
+
+    .hero-container::before {
+      content: '';
+      z-index: -1;
+      background: linear-gradient(90deg, rgba(8, 5, 3, 0.89), rgba(8, 5, 3, 0.57) 46%, rgba(8, 5, 3, 0.12) 82%);
+    }
+
+    html[data-theme="dark"] #inicio {
+      background-color: rgba(11, 9, 8, 0.28);
+    }
+
+    .hero-video {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      margin-inline: auto;
+      filter: contrast(1.28);
+      mix-blend-mode: screen;
+      mask-image: radial-gradient(ellipse closest-side, #000 65%, transparent 100%);
+      transform: scale(1.44);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 43rem;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
-      height: 100%;
-      padding-bottom: 2.5rem;
+      gap: clamp(1rem, 2vw, 1.5rem);
     }
- 
-    .hero-content { max-width: 760px; display: flex; flex-direction: column; gap: 1.1rem; }
- 
+
     .hero-tag {
-      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.2em; color: rgba(255,255,255,0.85);
-      text-transform: uppercase; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      color: #ead1a0;
+      font-size: 0.68rem;
+      font-weight: 750;
+      letter-spacing: 0.19em;
+      text-transform: uppercase;
     }
-    .badge-accent { background: rgba(201, 162, 75, 0.22); border: 1px solid rgba(201, 162, 75, 0.5); padding: 4px 10px; border-radius: var(--radius-pill); color: #f0d58a; font-size: 0.66rem; }
+    .hero-tag::before {
+      content: '';
+      width: 1.8rem;
+      height: 1px;
+      background: currentColor;
+    }
+
     .hero-title {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: clamp(2.6rem, 6vw, 4.6rem);
-      line-height: 1.02;
-      letter-spacing: 0.01em;
-      color: #ffffff;
-      max-width: 14ch;
+      font-family: 'Nunito', 'Arial Rounded MT Bold', sans-serif;
+      font-size: clamp(2.1rem, 3.55vw, 4.25rem);
+      font-weight: 800;
+      line-height: 1.12;
+      color: #fff9ef;
     }
-    .hero-description { font-size: 0.98rem; color: rgba(255, 255, 255, 0.78); line-height: 1.65; font-weight: 300; max-width: 52ch; }
- 
-    .hero-cta-row { display: flex; align-items: center; gap: 1.4rem; margin-top: 0.4rem; flex-wrap: wrap; }
+    .hero-title span {
+      display: block;
+      color: #efd295;
+      font: inherit;
+      font-size: 0.84em;
+    }
+    .hero-description {
+      max-width: 46ch;
+      color: #f3e9da;
+      font-size: clamp(1rem, 1.2vw, 1.1rem);
+      font-weight: 650;
+      line-height: 1.65;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem 1.35rem;
+      flex-wrap: wrap;
+    }
+    .btn-hero-primary,
+    .link-learn-more {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      min-height: 44px;
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-pill);
+      font: 750 0.85rem 'Nunito', 'Arial Rounded MT Bold', sans-serif;
+      cursor: pointer;
+    }
     .btn-hero-primary {
-      background: #ffffff; color: #0b0b12; font-weight: 700; padding: 0.95rem 1.6rem;
-      border-radius: var(--radius-pill); display: inline-flex; align-items: center; gap: 12px;
-      text-decoration: none; font-size: 0.85rem; transition: all 0.3s var(--ease);
+      border: 1px solid #efd295;
+      background: #efd295;
+      color: #23180e;
+      transition: background-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
     }
-    .btn-hero-primary .circle-arrow {
-      width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: #14110a;
-      display: flex; align-items: center; justify-content: center; transition: transform 0.3s var(--ease);
+    .btn-hero-primary:hover {
+      background: #ffe3ad;
+      box-shadow: 0 0 24px rgba(239, 210, 149, 0.2);
     }
-    .btn-hero-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,0,0,0.35); }
-    .btn-hero-primary:hover .circle-arrow { transform: translateX(3px); }
- 
-    .link-learn-more { color: rgba(255,255,255,0.85); font-size: 0.85rem; font-weight: 500; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.35); padding-bottom: 2px; transition: border-color 0.25s var(--ease), color 0.25s var(--ease); cursor: pointer; }
-    .link-learn-more:hover { color: #fff; border-color: #fff; }
- 
-    .hero-indicators { display: flex; gap: 1.75rem; margin-top: 1rem; }
-    .hero-tab { background: none; border: none; color: rgba(255, 255, 255, 0.42); display: flex; flex-direction: column; align-items: flex-start; cursor: pointer; position: relative; padding-bottom: 8px; font-family: inherit; }
-    .hero-tab .tab-text { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; }
-    .hero-tab.active { color: #ffffff; }
-    .hero-tab .tab-progress { position: absolute; bottom: 0; left: 0; width: 0%; height: 2px; background: var(--primary); transition: width 0.3s var(--ease); }
-    .hero-tab.active .tab-progress { width: 100%; }
- 
-    .hero-stats {
-      position: relative; z-index: 3;
+    .link-learn-more {
+      border: 1px solid rgba(239, 210, 149, 0.46);
+      background: rgba(12, 8, 5, 0.48);
+      color: #fff9ef;
+      transition: border-color 0.25s var(--ease);
+    }
+    .link-learn-more:hover { border-color: #efd295; }
+    .hero-cta-row button:focus-visible { outline: 2px solid #fff2c9; outline-offset: 4px; }
+
+    .hero-visual {
       display: grid;
-      grid-template-columns: repeat(4, auto);
-      justify-content: start;
-      gap: clamp(2rem, 5vw, 4.5rem);
-      padding: 0 7vw 2.6rem;
+      align-items: center;
+      aspect-ratio: 16 / 11;
+      position: relative;
+      overflow: clip;
     }
-    .hero-stat-number { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.1rem, 4vw, 3.1rem); color: #fff; line-height: 1; }
-    .hero-stat-label { font-size: 0.74rem; color: rgba(255,255,255,0.68); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
- 
-    @media (max-width: 900px) {
-      .hero-stats { grid-template-columns: repeat(2, auto); row-gap: 1.4rem; }
+
+    .hero-ring-glow {
+      position: absolute;
+      inset: 14% 16%;
+      background: radial-gradient(ellipse, rgba(238, 185, 85, 0.23), transparent 68%);
+      opacity: 0;
+      pointer-events: none;
     }
- 
-    .content-stack { padding-top: 0.5rem; display: flex; flex-direction: column; gap: 2rem; padding-bottom: 3rem; }
+
+    .hero-stats {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 0.95rem 0.3rem;
+      border-block: 1px solid rgba(239, 210, 149, 0.27);
+      background: rgba(12, 8, 5, 0.46);
+      text-align: center;
+    }
+    html[data-theme="light"] .hero-stats {
+      border: 1px solid rgba(239, 210, 149, 0.3);
+      border-radius: var(--radius);
+      background: rgba(20, 13, 7, 0.52);
+    }
+    .hero-stat { padding-inline: 0.4rem; }
+    .hero-stat + .hero-stat { border-inline-start: 1px solid rgba(239, 210, 149, 0.22); }
+    .hero-stat-number {
+      font-family: 'Nunito', 'Arial Rounded MT Bold', sans-serif;
+      font-size: clamp(1.15rem, 2.6vw, 2.5rem);
+      font-weight: 800;
+      color: #efd295;
+      line-height: 1.15;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    .hero-stat-label {
+      margin-top: 0.4rem;
+      color: #fff0d4;
+      font-size: clamp(0.68rem, 0.85vw, 0.82rem);
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .content-stack {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(1rem, 2.4vw, 2rem);
+      padding-block: clamp(2rem, 4vw, 4rem);
+    }
     .content-stack > * { scroll-snap-align: start; scroll-margin-top: var(--header-height); }
  
+    #inicio .content-stack .card {
+      border-color: var(--primary-soft-border);
+    }
+    html[data-theme="dark"] #inicio .content-stack {
+      --bg-card: rgba(16, 16, 24, 0.86);
+    }
+    #inicio .content-stack .info-header h3 {
+      font-family: 'Nunito', 'Arial Rounded MT Bold', sans-serif;
+      font-size: clamp(1.2rem, 2.2vw, 1.8rem);
+      font-weight: 700;
+    }
+
     .brand-info-card { display: flex; flex-direction: column; gap: 1.1rem; }
-    .info-header .info-badge { font-size: 0.64rem; font-weight: 700; color: var(--primary); letter-spacing: 0.16em; text-transform: uppercase; }
-    .info-header h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.7rem; color: var(--text-main); letter-spacing: 0.02em; margin-top: 4px; }
+    .info-header .info-badge { font-size: 0.75rem; font-weight: 800; color: var(--primary); letter-spacing: 0.16em; text-transform: uppercase; }
+    .info-header h3 { font-family: 'Nunito', 'Arial Rounded MT Bold', sans-serif; font-size: 1.7rem; color: var(--text-main); letter-spacing: 0.02em; margin-top: 4px; }
     .info-text { font-size: 0.88rem; color: var(--text-muted); line-height: 1.65; }
  
     .location-box { background: var(--primary-soft); border: 1px solid var(--primary-soft-border); border-radius: var(--radius); padding: 1.1rem; display: flex; flex-direction: column; gap: 0.9rem; }
@@ -720,20 +776,20 @@
     .info-chip { display: flex; align-items: center; gap: 10px; font-size: 0.78rem; flex-wrap: wrap; }
     .info-chip .icon-circle { width: 16px; height: 16px; color: var(--text-dark); }
     .info-chip span { color: var(--text-muted); }
-    .info-chip strong { color: var(--primary); font-weight: 600; }
+    .info-chip strong { color: var(--primary); font-weight: 750; }
  
     .tech-areas-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.9rem; }
     .tech-area-item { background: var(--bg-surface-hover); border: 1px solid var(--border-color-soft); padding: 1rem; border-radius: var(--radius); display: flex; gap: 12px; transition: border-color 0.25s var(--ease), transform 0.25s var(--ease); }
     .tech-area-item:hover { border-color: var(--primary-soft-border); transform: translateY(-2px); }
     .tech-area-item .icon-circle { color: var(--primary); margin-top: 2px; }
-    .tech-area-item h4 { font-size: 0.86rem; color: var(--text-main); font-weight: 600; }
+    .tech-area-item h4 { font-size: 0.86rem; color: var(--text-main); font-weight: 750; }
     .tech-area-item p { font-size: 0.76rem; color: var(--text-muted); margin-top: 3px; line-height: 1.5; }
  
     .benefits-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; padding: 0 7vw; }
     .benefit-item { background: var(--bg-card); border: 1px solid var(--border-color); padding: 1.3rem; border-radius: var(--radius); display: flex; flex-direction: column; gap: 0.7rem; transition: transform 0.3s var(--ease), border-color 0.3s var(--ease); }
     .benefit-item:hover { transform: translateY(-3px); border-color: var(--primary-soft-border); }
     .benefit-item .icon-circle { width: 26px; height: 26px; color: var(--primary); background: var(--primary-soft); border-radius: 8px; padding: 6px; box-sizing: content-box; }
-    .benefit-item h4 { font-size: 0.92rem; color: var(--text-main); font-weight: 600; }
+    .benefit-item h4 { font-size: 0.92rem; color: var(--text-main); font-weight: 750; }
     .benefit-item p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.55; }
  
     .product-filters {
@@ -758,7 +814,7 @@
       background: var(--bg-surface-hover);
       color: var(--text-muted);
       font-size: 0.74rem;
-      font-weight: 600;
+      font-weight: 750;
       letter-spacing: 0.03em;
       cursor: pointer;
       transition: all 0.25s var(--ease);
@@ -773,14 +829,19 @@
       color: var(--text-muted);
       font-size: 0.88rem;
     }
-    .product-grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.4rem; padding: 0 7vw 3rem; }
+    .product-grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+      gap: clamp(1.25rem, 2vw, 2rem);
+      padding: 0 7vw 3rem;
+    }
     .product-item { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; position: relative; transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease); }
     .product-item:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
-    .product-thumb { width: 100%; height: 180px; object-fit: cover; }
-    .product-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 6px; }
-    .product-category { font-size: 0.64rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.06em; }
-    .product-title { font-size: 1.05rem; font-weight: 600; color: var(--text-main); }
-    .product-price { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; color: var(--text-main); margin-top: 4px; letter-spacing: 0.02em; }
+    .product-thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .product-body { padding: clamp(1.25rem, 2vw, 1.75rem); display: flex; flex-direction: column; gap: 8px; }
+    .product-category { font-size: 0.74rem; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.06em; }
+    .product-title { font-size: 1.2rem; font-weight: 750; color: var(--text-main); }
+    .product-price { font-family: 'Nunito', 'Arial Rounded MT Bold', sans-serif; font-size: 1.5rem; color: var(--text-main); margin-top: 4px; letter-spacing: 0.02em; }
     .product-sku { font-size: 0.7rem; color: var(--text-dark); }
 
     .product-variations {
@@ -794,14 +855,14 @@
       border: 1px solid var(--border-color);
       color: var(--text-muted);
       font-size: 0.68rem;
-      font-weight: 600;
+      font-weight: 750;
       padding: 3px 9px;
       border-radius: var(--radius-pill);
       white-space: nowrap;
     }
     .variation-chip strong {
       color: var(--primary);
-      font-weight: 700;
+      font-weight: 800;
       margin-left: 4px;
     }
     .variation-chip.out-of-stock {
@@ -809,46 +870,319 @@
       text-decoration: line-through;
     }
  
-    .associados-wrap, .contact-wrap, .armarios-wrap { padding: 0 7vw 3rem; }
+    .contact-wrap, .armarios-wrap { padding: 0 7vw 3rem; }
+
+    .guide-heading {
+      text-align: center;
+      padding-top: clamp(1.5rem, 5vw, 4rem);
+    }
+    .guide-heading h2 {
+      font-family: 'Nunito', 'Arial Rounded MT Bold', sans-serif;
+      font-size: clamp(2rem, 4vw, 4rem);
+      color: var(--text-main);
+    }
+    .guide-heading p { margin: 0.5rem auto 0; }
+
+    html:not([data-theme="light"]) #guia-brilhar {
+      --text-main: #e0c9a8;
+      --text-muted: #bfb09c;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(1.5rem, 3vw, 3rem) clamp(0.75rem, 1.6vw, 1.75rem);
+      width: min(100%, 120rem);
+      margin-inline: auto;
+      padding: 2rem clamp(0.75rem, 2vw, 2rem) 4rem;
+    }
+    .guide-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .guide-card:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+    .guide-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+    .guide-art {
+      width: 100%;
+      aspect-ratio: 543 / 724;
+      margin-bottom: 0.4rem;
+      filter: saturate(0.5) brightness(0.9);
+      background: url('/static/assets/guiabrilhar.png') 0 0 / 400% 100% no-repeat;
+    }
+    .guide-card:nth-child(2) .guide-art { background-position-x: 33.333%; }
+    .guide-card:nth-child(3) .guide-art { background-position-x: 66.667%; }
+    .guide-card:nth-child(4) .guide-art { background-position-x: 100%; }
+    .guide-card strong { font: 800 clamp(1rem, 1.8vw, 1.6rem) / 1.3 'Nunito', 'Arial Rounded MT Bold', sans-serif; }
+    .guide-card > span:last-child { color: var(--text-muted); font-size: clamp(0.9rem, 1.2vw, 1.1rem); line-height: 1.4; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .guide-art { animation: guide-float 3.6s ease-in-out infinite; }
+      .guide-card:nth-child(2) .guide-art { animation-delay: -0.9s; }
+      .guide-card:nth-child(3) .guide-art { animation-delay: -1.8s; }
+      .guide-card:nth-child(4) .guide-art { animation-delay: -2.7s; }
+
+      @keyframes guide-float {
+        0%, 100% { transform: translateY(clamp(0.5rem, 0.8vw, 0.9rem)) rotate(-1deg); }
+        50% { transform: translateY(clamp(-2.1rem, -1.8vw, -1.2rem)) rotate(1deg); }
+      }
+    }
+
+    @media (max-width: 960px) {
+      .guide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 520px) {
+      .guide-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    #armarios {
+      --text-main: #fff4e3;
+      --text-muted: #d8c5ab;
+      --text-dark: #bb9e77;
+      --primary: #f4c66e;
+      --primary-hover: #ffdb91;
+      --border-color: rgba(235, 177, 90, 0.38);
+      --border-color-soft: rgba(235, 177, 90, 0.2);
+      --bg-surface: #19110b;
+      --bg-surface-hover: #291c12;
+      gap: clamp(1.35rem, 2.4vw, 2.4rem);
+      min-height: calc(100svh - var(--header-height));
+      padding: 1rem max(4vw, calc((100% - 1680px) / 2)) 5rem;
+      position: relative;
+      isolation: isolate;
+      color: var(--text-main);
+    }
+
+    .vitrines-background {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: #120c08 url('/static/assets/fundovitrines.png') center top / cover no-repeat;
+      opacity: 0.5;
+      mask-image: linear-gradient(to bottom, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+      transition: opacity 0.4s var(--ease);
+    }
+
+    .vitrines-heading {
+      display: grid;
+      align-content: center;
+      min-height: clamp(13rem, 22vw, 19rem);
+      padding: 1rem clamp(1rem, 4vw, 3rem) 1.4rem;
+      border: 1px solid transparent;
+      border-radius: 1.35rem;
+      text-align: center;
+    }
+    .vitrines-heading img {
+      display: block;
+      width: min(100%, 34rem);
+      height: auto;
+      margin: 0 auto;
+    }
+    .vitrines-heading p {
+      margin: -0.3rem auto 0;
+      max-width: 38rem;
+      color: var(--text-main);
+      font: 650 clamp(1.12rem, 1.75vw, 1.55rem) / 1.45 'Nunito', 'Arial Rounded MT Bold', sans-serif;
+      text-shadow: 0 2px 6px #100904;
+    }
 
     .armarios-summary {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1rem;
-      padding: 0 7vw;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-self: center;
+      width: min(100%, 88rem);
+      gap: clamp(0.55rem, 1.3vw, 1.25rem);
     }
     .armario-summary-tile {
-      background: var(--bg-card);
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      align-items: center;
+      gap: clamp(0.55rem, 2vw, 1.6rem);
+      min-height: 6rem;
+      padding: 1.05rem 1.25rem;
       border: 1px solid var(--border-color);
-      border-radius: var(--radius);
-      padding: 1.1rem 1.3rem;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+      border-radius: 1.05rem;
+      background: #21160e;
+      overflow: hidden;
     }
-    .armario-summary-tile .ast-value {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 2rem;
+    .armario-summary-tile::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: url('/static/assets/vitrineparte2.png') 1.9% 44.5% / 314% 315% no-repeat;
+      opacity: 0.72;
+    }
+    .armario-summary-tile:nth-child(2)::before { background-position-x: 50%; }
+    .armario-summary-tile:nth-child(3)::before { background-position-x: 97.5%; }
+    .ast-icon { width: 2.2rem; height: 2.2rem; flex-shrink: 0; color: var(--primary); }
+    .ast-value {
+      display: block;
       color: var(--primary);
-      line-height: 1;
+      font: 800 clamp(1.65rem, 2.8vw, 2.4rem) / 1 'Nunito', 'Arial Rounded MT Bold', sans-serif;
     }
-    .armario-summary-tile .ast-label {
-      font-size: 0.7rem;
-      color: var(--text-muted);
+    .ast-label {
+      display: block;
+      margin-top: 0.4rem;
+      color: var(--text-main);
+      font: 650 clamp(0.75rem, 1.1vw, 1rem) / 1.25 'Nunito', 'Arial Rounded MT Bold', sans-serif;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      font-weight: 600;
     }
+
     .armarios-filters {
-      padding: 0 7vw;
       display: flex;
-      gap: 1rem;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 1rem;
+      padding-inline: clamp(0rem, 2vw, 2rem);
     }
-    @media (max-width: 900px) { .armarios-summary { grid-template-columns: 1fr; } }
- 
+    #armarioSearchInput {
+      width: 100%;
+      background: rgba(33, 23, 15, 0.88);
+      border-color: var(--border-color);
+      border-radius: var(--radius-pill);
+      color: var(--text-main);
+    }
+    #armarioSearchInput::placeholder { color: var(--text-muted); }
+    #armarioStatusPills .category-pill {
+      min-height: 40px;
+      font-size: clamp(0.8rem, 1vw, 0.92rem);
+      border-radius: var(--radius-pill);
+    }
+    #armarioStatusPills .category-pill.active {
+      background: linear-gradient(#ffdb8b, #e1a444);
+      box-shadow: 0 0 12px rgba(236, 174, 73, 0.36);
+    }
+
+    .armarios-wrap {
+      padding: 0;
+      min-width: 0;
+    }
+    .vitrines-panel {
+      max-width: 76rem;
+      margin-inline: auto;
+    }
+    .vitrine-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+      gap: clamp(1rem, 2.4vw, 2rem);
+      list-style: none;
+    }
+    .vitrine-card {
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      border-radius: 1.25rem;
+      background: linear-gradient(110deg, #332317, #1a120c 85%);
+      box-shadow: 0 12px 32px rgba(8, 5, 3, 0.28);
+    }
+    .vitrine-card-details {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: space-between;
+      padding: 1rem 1.2rem;
+    }
+    .vitrine-card-location {
+      flex-basis: 100%;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+    .vitrine-empty {
+      grid-column: 1 / -1;
+      padding: 2rem 1rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .vitrines-panel .badge-rm {
+      background: #21150c;
+      border: 1px solid #ab793e;
+      color: #f8d58e;
+      font: 800 clamp(0.82rem, 1.2vw, 1rem) / 1.4 'Nunito', 'Arial Rounded MT Bold', sans-serif;
+      white-space: nowrap;
+    }
+    .vitrines-panel .status-tag {
+      min-width: 7rem;
+      padding: 0.4rem 0.65rem;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    .vitrines-panel .status-tag.active { color: #a6f0b1; border-color: #529d62; background: #1d3820; }
+    .vitrines-panel .status-tag.inactive { color: #ffae9c; border-color: #ac553f; background: #411e17; }
+    .vitrines-panel .status-tag.warning { color: #ffdc91; border-color: #997230; background: #3c2b14; }
+    .vitrines-panel .btn-paginacao {
+      border: 1px solid var(--border-color);
+      background: #302116;
+      color: var(--text-main);
+      font-size: 0.85rem;
+    }
+    .vitrines-panel .btn-paginacao.desativado { color: var(--text-muted); opacity: 0.65; }
+    .vitrines-panel .btn-paginacao:hover { border-color: var(--primary); }
+    #armarios :is(button, input, a):focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+    html[data-theme="light"] #armarios {
+      --text-main: #2c2116;
+      --text-muted: #604a34;
+      --text-dark: #755b3b;
+      --primary: #80551d;
+      --border-color: rgba(128, 85, 29, 0.36);
+      --border-color-soft: rgba(128, 85, 29, 0.21);
+      --bg-surface-hover: rgba(255, 248, 233, 0.8);
+    }
+    html[data-theme="light"] .vitrines-background { display: none; }
+    html[data-theme="light"] body:has(#armarios.active) #bg-canvas { opacity: 0.65; }
+
+    html[data-theme="light"] .vitrines-heading {
+      border-color: #b18b53;
+      background:
+        linear-gradient(90deg, transparent, #100904cf 37%, #100904cf 63%, transparent),
+        #211308 url('/static/assets/fundovitrines.png') center 12% / cover no-repeat;
+      box-shadow: 0 12px 26px rgba(84, 56, 24, 0.14);
+    }
+    html[data-theme="light"] .vitrines-heading p {
+      color: #fff4e3;
+      text-shadow: 0 1px 4px #100904;
+    }
+
+    html[data-theme="light"] .armario-summary-tile,
+    html[data-theme="light"] #armarioSearchInput,
+    html[data-theme="light"] .vitrine-card,
+    html[data-theme="light"] .vitrines-panel .btn-paginacao {
+      background: rgba(255, 249, 236, 0.84);
+    }
+    html[data-theme="light"] .armario-summary-tile::before { content: none; }
+    html[data-theme="light"] .vitrine-card {
+      box-shadow: inset 0 1px 0 #fff9ef, 0 16px 38px rgba(84, 56, 24, 0.16);
+    }
+    html[data-theme="light"] .vitrines-panel .badge-rm {
+      background: #fff3da;
+      color: #724919;
+    }
+    html[data-theme="light"] .vitrines-panel .status-tag.active { color: #205e35; background: #e3f3e0; }
+    html[data-theme="light"] .vitrines-panel .status-tag.inactive { color: #8c3022; background: #f9e4dc; }
+    html[data-theme="light"] .vitrines-panel .status-tag.warning { color: #6d4b15; background: #f9eccd; }
+
+    @media (max-width: 720px) {
+      #armarios { padding-bottom: 3rem; }
+      .vitrines-background { background-size: auto 100%; }
+      .armario-summary-tile { flex-direction: column; justify-content: center; text-align: center; padding: 0.75rem 0.25rem; }
+      .ast-icon { width: 1.65rem; height: 1.65rem; }
+      .armarios-filters { padding-inline: 0; }
+      .armarios-filters .product-search-box { flex-basis: 100%; min-width: 0; max-width: none; }
+      .vitrines-panel .status-tag { min-width: 0; font-size: 0.76rem; }
+    }
+
     .category-manage-list { display: flex; flex-direction: column; gap: 8px; margin-top: 1rem; max-height: 220px; overflow-y: auto; }
     .category-manage-item {
       display: flex; align-items: center; justify-content: space-between;
@@ -857,7 +1191,7 @@
     }
     .category-manage-item button {
       background: transparent; border: none; color: var(--danger); cursor: pointer;
-      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
     }
  
     .modal-backdrop {
@@ -876,14 +1210,14 @@
     }
     .modal-backdrop.active .modal-box { transform: translateY(0) scale(1); }
     .modal-header { margin-bottom: 1.5rem; text-align: left; }
-    .modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.9rem; color: var(--text-main); letter-spacing: 0.03em; }
+    .modal-title { font-family: 'Nunito', 'Arial Rounded MT Bold', sans-serif; font-size: 1.9rem; color: var(--text-main); letter-spacing: 0.03em; }
     .modal-close { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border-radius: 50%; background: var(--bg-surface-hover); border: 1px solid var(--border-color); color: var(--text-muted); font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s var(--ease); }
     .modal-close:hover { color: var(--text-main); border-color: var(--primary); }
  
     .login-badge {
       display: inline-block; background: var(--primary-soft);
       border: 1px solid var(--primary-soft-border); color: var(--primary);
-      font-size: 0.64rem; font-weight: 700; padding: 4px 10px; border-radius: var(--radius-pill);
+      font-size: 0.64rem; font-weight: 800; padding: 4px 10px; border-radius: var(--radius-pill);
       margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.1em;
     }
  
@@ -913,7 +1247,7 @@
       text-decoration: none;
       border-radius: var(--radius-pill);
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 750;
       border: none;
       cursor: pointer;
       transition: all 0.25s var(--ease);
@@ -926,20 +1260,6 @@
       border: 1px solid var(--border-color);
     }
 
-    ::view-transition-old(root),
-    ::view-transition-new(root) {
-      animation: none;
-      mix-blend-mode: normal;
-    }
-    ::view-transition-old(root) { z-index: 1; }
-    ::view-transition-new(root) { z-index: 2; }
-
-    @media (prefers-reduced-motion: reduce) {
-      ::view-transition-group(root),
-      ::view-transition-old(root),
-      ::view-transition-new(root) { animation: none !important; }
-    }
- 
     @media (max-width: 900px) {
       .tech-areas-grid, .benefits-grid, .grid-2, .grid-3, .form-grid { grid-template-columns: 1fr; }
       .form-grid .full { grid-column: span 1; }
@@ -978,7 +1298,7 @@
     .mobile-menu.active { transform: translateX(0); }
 
     .mobile-menu-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; }
-    .mobile-menu-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 0.06em; color: var(--text-main); }
+    .mobile-menu-title { font-family: 'Nunito', 'Arial Rounded MT Bold', sans-serif; font-size: 1.3rem; letter-spacing: 0.06em; color: var(--text-main); }
     .mobile-menu .modal-close { position: static; }
 
     .mobile-nav-item {
@@ -986,7 +1306,7 @@
       border-radius: var(--radius-sm);
       color: var(--text-muted);
       font-size: 0.92rem;
-      font-weight: 600;
+      font-weight: 750;
       text-decoration: none;
       cursor: pointer;
       transition: background 0.2s var(--ease), color 0.2s var(--ease);
@@ -1004,7 +1324,7 @@
       background: var(--primary);
       color: #14110a;
       font-size: 0.62rem;
-      font-weight: 700;
+      font-weight: 800;
       display: flex; align-items: center; justify-content: center;
       border: 2px solid var(--bg-surface);
       transition: transform 0.2s var(--ease);
@@ -1038,7 +1358,7 @@
     }
     .cart-item-thumb { width: 54px; height: 54px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
     .cart-item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-    .cart-item-name { font-size: 0.82rem; font-weight: 600; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cart-item-name { font-size: 0.82rem; font-weight: 750; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cart-item-price { font-size: 0.76rem; color: var(--text-muted); }
     .cart-item-controls { display: flex; align-items: center; gap: 8px; }
     .cart-qty-btn {
@@ -1050,12 +1370,12 @@
       transition: background 0.2s var(--ease);
     }
     .cart-qty-btn:hover { background: var(--primary); border-color: var(--primary); color: #14110a; }
-    .cart-qty-value { font-size: 0.8rem; font-weight: 600; min-width: 16px; text-align: center; }
-    .cart-item-remove { margin-left: auto; background: transparent; border: none; color: var(--danger); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
+    .cart-qty-value { font-size: 0.8rem; font-weight: 750; min-width: 16px; text-align: center; }
+    .cart-item-remove { margin-left: auto; background: transparent; border: none; color: var(--danger); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
 
     .cart-summary { border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 1rem; }
     .cart-total-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.9rem; margin-bottom: 0.9rem; }
-    .cart-total-row strong { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; color: var(--primary); letter-spacing: 0.02em; }
+    .cart-total-row strong { font-family: 'Nunito', 'Arial Rounded MT Bold', sans-serif; font-size: 1.5rem; color: var(--primary); letter-spacing: 0.02em; }
 
     .product-add-btn {
       margin-top: 8px;
@@ -1066,7 +1386,7 @@
       background: var(--primary-soft);
       color: var(--primary);
       font-size: 0.76rem;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.03em;
       cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -1142,8 +1462,8 @@
     .base-assistant-panel.open { transform: translateY(0) scale(1); opacity: 1; visibility: visible; }
 
     .base-assistant-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
-    .base-assistant-head span { display: block; font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: var(--primary); font-weight: 700; }
-    .base-assistant-head strong { display: block; margin-top: 2px; font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 0.02em; }
+    .base-assistant-head span { display: block; font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: var(--primary); font-weight: 800; }
+    .base-assistant-head strong { display: block; margin-top: 2px; font-family: 'Nunito', 'Arial Rounded MT Bold', sans-serif; font-size: 1.1rem; letter-spacing: 0.02em; }
     .base-assistant-head button { border: 0; background: transparent; color: var(--text-muted); font-size: 1.4rem; cursor: pointer; line-height: 1; }
     .base-assistant-head button:hover { color: var(--primary); }
 
@@ -1168,11 +1488,11 @@
     }
 
     @media (max-width: 600px) {
-      :root { --header-height: 64px; }
+      :root { --header-height: 76px; font-size: 106.25%; }
 
       header.main-header { padding: 0 4vw; }
       .brand-logo { gap: 12px; }
-      .logo-brand-svg { height: 32px; }
+      .brand-image { height: 40px; }
 
       .header-user-area { gap: 0.4rem; }
       .icon-btn { width: 34px; height: 34px; }
@@ -1180,19 +1500,26 @@
       .btn-auth { padding: 7px 12px; font-size: 0.66rem; letter-spacing: 0.02em; }
 
       .section-pad, .page-title-box, .grid-2, .grid-3, .benefits-grid,
-      .product-filters, .product-grid-container, .armarios-summary,
-      .armarios-filters, .associados-wrap, .contact-wrap, .armarios-wrap { padding-left: 5vw; padding-right: 5vw; }
+      .product-filters, .product-grid-container,
+      .contact-wrap { padding-left: 5vw; padding-right: 5vw; }
 
-      .hero-container { height: auto; min-height: 480px; padding-top: 1rem; }
-      .hero-inner { padding: 0 5vw; padding-bottom: 1.6rem; }
-      .hero-tag { font-size: 0.62rem; gap: 6px; }
-      .hero-description { font-size: 0.85rem; max-width: 100%; }
-      .hero-cta-row { gap: 0.9rem; }
-      .btn-hero-primary { padding: 0.8rem 1.3rem; font-size: 0.78rem; }
-      .hero-indicators { gap: 1rem; flex-wrap: wrap; }
-      .hero-stats { padding: 0 5vw 1.8rem; gap: 1.4rem 2rem; }
-      .hero-stat-number { font-size: 1.7rem; }
-      .hero-stat-label { font-size: 0.64rem; }
+      .hero-container {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.6rem;
+        min-height: 0;
+        padding: 2.6rem 6vw 1.8rem;
+      }
+      .hero-container::before {
+        background: linear-gradient(180deg, rgba(8, 5, 3, 0.82), rgba(8, 5, 3, 0.34));
+      }
+      .hero-video { transform: scale(1.33); }
+      .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1rem; }
+      .hero-stat:nth-child(odd) { border-inline-start: 0; }
+      .hero-content { margin-inline: auto; }
+      .hero-title { font-size: clamp(2rem, 8vw, 3.4rem); }
+      .hero-description { max-width: 100%; }
+      .hero-cta-row { gap: 0.6rem; }
+      .hero-stat-label { font-size: 0.7rem; }
 
       .card { padding: 1.25rem; }
       .info-header h3 { font-size: 1.4rem; }
@@ -1204,19 +1531,22 @@
       .paginacao-container > span { order: 2; }
       .paginacao-container .btn-paginacao, .paginacao-container .desativado { text-align: center; }
 
-      .category-pill { padding: 0.5rem 0.9rem; font-size: 0.68rem; }
+      .category-pill { padding: 0.5rem 0.9rem; font-size: 0.76rem; }
 
       table { border-spacing: 0 8px; }
-      th { padding: 0.6rem 0.8rem; font-size: 0.62rem; }
+      th { padding: 0.6rem 0.8rem; font-size: 0.73rem; }
       td { padding: 0.85rem 0.8rem; font-size: 0.8rem; }
     }
 
     @media (max-width: 400px) {
       .header-location { display: none; }
+      .brand-image { height: 34px; }
+      .header-user-area { gap: 0.25rem; }
       .btn-auth { padding: 6px 10px; font-size: 0.6rem; }
-      .hero-stats { grid-template-columns: repeat(2, auto); }
       .benefit-item, .tech-area-item { padding: 0.9rem; }
     }
+    body { font-weight: 650; }
+    button, input, select, textarea { font-weight: inherit; }
   </style>
 </head>
 <body>
@@ -1236,38 +1566,14 @@
   </button>
   <div class="base-assistant-panel" id="baseAssistantPanel" aria-label="Assistente da Joalheria">
     <div class="base-assistant-head"><div><span>ASSISTENTE DA JOALHERIA</span><strong>Como posso ajudar?</strong></div><button type="button" onclick="toggleBaseAssistant()" aria-label="Fechar">&times;</button></div>
-    <div class="base-assistant-messages" id="baseAssistantMessages"><div class="base-assistant-message bot">Posso explicar as joias, os clientes e os formulários da loja.</div></div>
-    <div class="base-assistant-suggestions"><button type="button" onclick="usarSugestaoBase('Quero ver as joias')">Joias</button><button type="button" onclick="usarSugestaoBase('Como funciona o cadastro de cliente?')">Clientes</button><button type="button" onclick="usarSugestaoBase('Onde fica o formulário?')">Formulário</button></div>
+    <div class="base-assistant-messages" id="baseAssistantMessages"><div class="base-assistant-message bot">Posso ajudar com compras, vitrines e formulários da loja.</div></div>
+    <div class="base-assistant-suggestions"><button type="button" onclick="usarSugestaoBase('Quero ver as joias')">Joias</button><button type="button" onclick="usarSugestaoBase('Quero ver as vitrines')">Vitrines</button><button type="button" onclick="usarSugestaoBase('Onde fica o formulário?')">Formulário</button></div>
     <form class="base-assistant-form" onsubmit="enviarMensagemBase(event)"><input id="baseAssistantInput" autocomplete="off" placeholder="Digite uma dúvida..."><button type="submit" aria-label="Enviar">&rarr;</button></form>
   </div>
 
   <header class="main-header">
     <a href="#" class="brand-logo" onclick="navigate('inicio', document.querySelectorAll('.nav-item')[0])">
-      <svg class="logo-brand-svg" viewBox="0 0 320 100" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="jewelBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#2a2110"/>
-            <stop offset="100%" stop-color="#0d0a04"/>
-          </linearGradient>
-          <linearGradient id="jewelGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#f6e2a0"/>
-            <stop offset="100%" stop-color="#b58a2c"/>
-          </linearGradient>
-        </defs>
-        <rect width="320" height="100" rx="10" fill="url(#jewelBgGrad)"/>
-        <rect x="4" y="4" width="312" height="92" rx="7" fill="none" stroke="url(#jewelGoldGrad)" stroke-width="1.5" opacity="0.7"/>
-        <!-- diamante -->
-        <g transform="translate(34 26)">
-          <polygon points="12,0 36,0 48,16 24,48 0,16" fill="url(#jewelGoldGrad)"/>
-          <polyline points="0,16 48,16" stroke="#0d0a04" stroke-width="1.6" fill="none" opacity="0.55"/>
-          <polyline points="12,0 18,16 24,48 30,16 36,0" stroke="#0d0a04" stroke-width="1.6" fill="none" opacity="0.55"/>
-        </g>
-        <text x="100" y="62" font-family="'Cinzel', 'Times New Roman', serif" font-size="34" font-weight="700" letter-spacing="3" fill="url(#jewelGoldGrad)">JOALHERIA</text>
-      </svg>
-      <div class="brand-wordmark">
-        <span class="brand-wordmark-text">JOIAS</span>
-        <span class="brand-wordmark-sub">Alta Joalheria</span>
-      </div>
+      <img class="brand-image" src="/static/assets/logo%20joalheria.png" alt="Brilhar Joalheria" width="2172" height="724">
     </a>
  
     <div class="top-nav-wrap" id="topNavWrap">
@@ -1277,7 +1583,7 @@
       <nav class="top-nav" id="topNav">
         <a class="nav-item active" onclick="navigate('inicio', this)">Início</a>
         <a class="nav-item" onclick="navigate('produtos', this)">Joias</a>
-        <a class="nav-item" onclick="navigate('associados', this)">Clientes</a>
+        <a class="nav-item" onclick="navigate('guia-brilhar', this)">Guia Brilhar</a>
         <a class="nav-item" onclick="navigate('fale-conosco', this)">Fale Conosco</a>
         <a class="nav-item" onclick="navigate('armarios', this)">Vitrines</a>
       </nav>
@@ -1296,7 +1602,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.4"/><circle cx="19" cy="21" r="1.4"/><path d="M1 1h3.6l2.6 13.2a2 2 0 0 0 2 1.6h9.2a2 2 0 0 0 2-1.6L22.4 6H5.2"/></svg>
         <span class="cart-badge" id="cartBadge" style="display: none;">0</span>
       </button>
-      <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme(event)" aria-label="Alternar tema claro/escuro" title="Alternar tema">
+      <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme(this)" aria-label="Alternar tema claro/escuro" title="Alternar tema">
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.4 4.4l1.7 1.7M17.9 17.9l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.4 19.6l1.7-1.7M17.9 6.1l1.7-1.7"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></svg>
       </button>
@@ -1315,7 +1621,7 @@
     </div>
     <a class="mobile-nav-item active" onclick="navigateMobile('inicio', this)">Início</a>
     <a class="mobile-nav-item" onclick="navigateMobile('produtos', this)">Joias</a>
-    <a class="mobile-nav-item" onclick="navigateMobile('associados', this)">Clientes</a>
+    <a class="mobile-nav-item" onclick="navigateMobile('guia-brilhar', this)">Guia Brilhar</a>
     <a class="mobile-nav-item" onclick="navigateMobile('fale-conosco', this)">Fale Conosco</a>
     <a class="mobile-nav-item" onclick="navigateMobile('armarios', this)">Vitrines</a>
   </nav>
@@ -1347,52 +1653,32 @@
     <!-- 1. INÍCIO -->
     <section id="inicio" class="view-content active">
       <div class="hero-container">
-        <div class="hero-bg-wrapper">
-          <div class="hero-bg active" style="background-image: url('https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=1600&auto=format&fit=crop');"></div>
-          <div class="hero-bg" style="background-image: url('https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=1600&auto=format&fit=crop');"></div>
-          <div class="hero-bg" style="background-image: url('https://images.unsplash.com/photo-1573408301185-9146fe634ad0?q=80&w=1600&auto=format&fit=crop');"></div>
-        </div>
- 
-        <div class="hero-overlay"></div>
- 
-        <div class="hero-inner">
-          <div class="hero-content">
-            <div class="hero-tag">
-              <span class="badge-accent">ALTA JOALHERIA</span>
-              JOALHERIA &mdash; SÃO PAULO
-            </div>
-            <h1 class="hero-title">Joias Exclusivas para Momentos Inesquecíveis</h1>
-            <p class="hero-description">
-              Peças em ouro e pedras selecionadas, com design refinado, acabamento impecável e atendimento personalizado para cada ocasião especial.
-            </p>
- 
-            <div class="hero-cta-row">
-              <a class="btn-hero-primary" onclick="navigate('fale-conosco', document.querySelectorAll('.nav-item')[3])">
-                Fale Conosco
-                <span class="circle-arrow">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                </span>
-              </a>
-              <span class="link-learn-more" onclick="navigate('produtos', document.querySelectorAll('.nav-item')[1])">Conheça as Joias</span>
-            </div>
- 
-            <div class="hero-indicators">
-              <button class="hero-tab active" onclick="setHeroSlide(0)">
-                <span class="tab-text">Design Exclusivo</span>
-                <div class="tab-progress"></div>
-              </button>
-              <button class="hero-tab" onclick="setHeroSlide(1)">
-                <span class="tab-text">Ouro &amp; Pedras</span>
-                <div class="tab-progress"></div>
-              </button>
-              <button class="hero-tab" onclick="setHeroSlide(2)">
-                <span class="tab-text">Atendimento Personalizado</span>
-                <div class="tab-progress"></div>
-              </button>
-            </div>
+        <video class="hero-background-video" src="/static/assets/fundo_animado_30s.mp4"
+          autoplay muted loop playsinline aria-hidden="true"></video>
+        <div class="hero-content">
+          <div class="hero-tag">
+            JOALHERIA &mdash; SÃO PAULO
+          </div>
+          <h1 class="hero-title">Joias exclusivas <span>para momentos inesquec&iacute;veis</span></h1>
+          <p class="hero-description">
+            Peças em ouro e pedras selecionadas, com design refinado, acabamento impecável e atendimento personalizado para cada ocasião especial.
+          </p>
+
+          <div class="hero-cta-row">
+            <button type="button" class="btn-hero-primary" onclick="navigate('produtos', document.querySelectorAll('.nav-item')[1])">
+              Conhe&ccedil;a as Joias
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </button>
+            <button type="button" class="link-learn-more" onclick="navigate('fale-conosco', document.querySelectorAll('.nav-item')[3])">Fale Conosco</button>
           </div>
         </div>
- 
+
+        <div class="hero-visual">
+          <div class="hero-ring-glow" aria-hidden="true"></div>
+          <video class="hero-video" src="/static/assets/anel_360_3d_30s.mp4"
+            autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+        </div>
+
         <div class="hero-stats">
           <div class="hero-stat">
             <div class="hero-stat-number">+30</div>
@@ -1412,7 +1698,7 @@
           </div>
         </div>
       </div>
- 
+
       <div class="content-stack">
         <div class="grid-2 reveal">
           <div class="card brand-info-card">
@@ -1542,34 +1828,37 @@
       </div>
     </section>
  
-    <!-- 3. CLIENTES (rota /api/associados mantida) -->
-    <section id="associados" class="view-content">
-      <div class="page-title-box reveal">
-        <h2>Consulta de Clientes</h2>
-        <p>Lista de clientes cadastrados na Joalheria.</p>
+    <!-- 3. GUIA BRILHAR -->
+    <section id="guia-brilhar" class="view-content" aria-labelledby="guiaBrilharTitle">
+      <div class="page-title-box guide-heading">
+        <h2 id="guiaBrilharTitle">Guia Brilhar</h2>
+        <p>Escolha como quer explorar a joalheria.</p>
       </div>
- 
-      <div class="associados-wrap reveal">
-        <div class="card" style="padding: 0.6rem 1.4rem;">
-          <div class="table-responsive">
-            <table>
-              <thead>
-                <tr>
-                  <th>Grupo / Categoria</th>
-                  <th>Status</th>
-                  <th>Ação</th>
-                </tr>
-              </thead>
-              <tbody id="tblAssociadosPublic">
-                <tr><td colspan="3" style="text-align:center; color: var(--text-muted); font-style: italic;">Carregando clientes...</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="paginacao-container" id="paginacaoAssociadosPublic"></div>
-        </div>
+
+      <div class="guide-grid">
+        <button type="button" class="guide-card" onclick="navigate('produtos')">
+          <span class="guide-art" aria-hidden="true"></span>
+          <strong>Compras</strong>
+          <span>Explore o cat&aacute;logo de joias</span>
+        </button>
+        <button type="button" class="guide-card" onclick="toggleBaseAssistant(true)">
+          <span class="guide-art" aria-hidden="true"></span>
+          <strong>D&uacute;vidas</strong>
+          <span>Converse com o assistente</span>
+        </button>
+        <button type="button" class="guide-card" onclick="navigate('armarios')">
+          <span class="guide-art" aria-hidden="true"></span>
+          <strong>Vitrines</strong>
+          <span>Consulte a disponibilidade</span>
+        </button>
+        <button type="button" class="guide-card" onclick="navigate('fale-conosco')">
+          <span class="guide-art" aria-hidden="true"></span>
+          <strong>Fale Conosco</strong>
+          <span>Entre em contato com a loja</span>
+        </button>
       </div>
     </section>
- 
+
     <!-- 4. FALE CONOSCO / CADASTRO -->
     <section id="fale-conosco" class="view-content">
       <div class="page-title-box reveal">
@@ -1580,7 +1869,7 @@
       <div class="contact-wrap">
         <div class="grid-2 reveal" style="padding: 0;">
           <div class="card">
-            <h3 style="font-size: 1.05rem; color: var(--primary); font-weight: 600; margin-bottom: 1.1rem;">Formulário de Cadastro</h3>
+            <h3 style="font-size: 1.05rem; color: var(--primary); font-weight: 750; margin-bottom: 1.1rem;">Formulário de Cadastro</h3>
  
             <form onsubmit="redirectToGoogleForms(event)">
               <div class="form-group" style="margin-bottom: 1rem;">
@@ -1606,7 +1895,7 @@
           </div>
  
           <div class="card" style="display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1.25rem;">
-            <h3 style="font-size: 1.05rem; color: var(--primary); font-weight: 600;">Atendimento Rápido via WhatsApp</h3>
+            <h3 style="font-size: 1.05rem; color: var(--primary); font-weight: 750;">Atendimento Rápido via WhatsApp</h3>
             <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
               Quer tirar dúvidas sobre uma peça ou encomendar uma joia sob medida? Fale diretamente com nossa equipe via WhatsApp.
             </p>
@@ -1619,58 +1908,33 @@
       </div>
     </section>
 
-    <!-- 5. VITRINES (rota /api/armarios mantida) -->
+    <!-- 5. VITRINES -->
     <section id="armarios" class="view-content">
-      <div class="page-title-box reveal">
-        <h2>Consulta de Vitrines</h2>
-        <p>Situação atual das vitrines disponíveis, ocupadas e em manutenção na loja.</p>
+      <div class="vitrines-background" aria-hidden="true"></div>
+      <div class="vitrines-heading">
+        <h2><img src="/static/assets/logovitrines.png" alt="Minhas vitrines" width="2172" height="724" loading="lazy"></h2>
+        <p>Acompanhe a disponibilidade das vitrines de exposi&ccedil;&atilde;o da joalheria.</p>
       </div>
 
-      <div class="armarios-summary reveal" id="armariosSummary"></div>
+      <div class="armarios-summary" id="armariosSummary"></div>
 
-      <div class="armarios-filters reveal">
+      <div class="armarios-filters">
         <div class="product-search-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-          <input type="text" id="armarioSearchInput" class="form-control" placeholder="Pesquisar por número, local ou nome..." oninput="filterArmariosPublic()">
+          <input type="text" id="armarioSearchInput" class="form-control" aria-label="Pesquisar vitrines" placeholder="Pesquisar por número ou localização..." oninput="filterArmariosPublic()">
         </div>
         <div class="category-pills" id="armarioStatusPills"></div>
       </div>
 
-      <div class="armarios-wrap reveal">
-        <div class="card" style="padding: 0.6rem 1.4rem;">
-          <div class="table-responsive">
-            <table>
-              <thead>
-                <tr>
-                  <th>Número</th>
-                  <th>Localização</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="tblArmariosPublic"></tbody>
-            </table>
-          </div>
+      <div class="armarios-wrap">
+        <div class="vitrines-panel">
+          <ul class="vitrine-grid" id="vitrineGrid" role="list"></ul>
 
           <div class="paginacao-container" id="paginacaoArmariosPublic"></div>
         </div>
       </div>
     </section>
  
-  <!-- MODAL DE VISUALIZAÇÃO DE CLIENTE -->
-  <div class="modal-backdrop" id="viewModal" onclick="if(event.target === this) closeViewModal()">
-    <div class="modal-box">
-      <button type="button" class="modal-close" onclick="closeViewModal()">&times;</button>
-      <div class="modal-header">
-        <h3 class="modal-title">Detalhes do Cliente</h3>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 12px; font-size: 0.9rem;">
-        <div><strong>Grupo:</strong> <span id="v-curso" style="color: var(--text-muted);"></span></div>
-        <div><strong>Status:</strong> <span id="v-status" style="color: var(--success);"></span></div>
-      </div>
-      <button class="btn btn-primary" style="width: 100%; margin-top: 1.5rem;" onclick="closeViewModal()">Fechar</button>
-    </div>
-  </div>
-
   </main>
  
   <script>
@@ -1689,147 +1953,111 @@
       setStoredTheme(theme);
     }
 
-    function spawnThemeBurst(x, y, toDark) {
-      const palette = toDark
-        ? ['255, 255, 255', '201, 162, 75', '255, 226, 150']
-        : ['201, 162, 75', '240, 213, 138', '255, 226, 150'];
+    let themeTransition;
 
-      const count = 16;
-      for (let i = 0; i < count; i++) {
-        const el = document.createElement('span');
-        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4 - 0.2);
-        const distance = 46 + Math.random() * 70;
-        const size = Math.random() * 4 + 2.5;
-        const color = palette[Math.floor(Math.random() * palette.length)];
-        const dx = Math.cos(angle) * distance;
-        const dy = Math.sin(angle) * distance;
+    function toggleTheme(button) {
+      if (themeTransition) return;
 
-        el.style.cssText = `
-          position: fixed; left: ${x}px; top: ${y}px;
-          width: ${size}px; height: ${size}px;
-          border-radius: 50%;
-          background: rgba(${color}, 0.95);
-          box-shadow: 0 0 ${size * 2.5}px rgba(${color}, 0.85);
-          pointer-events: none;
-          z-index: 9999;
-          transform: translate(-50%, -50%) scale(1);
-          opacity: 1;
-          transition: transform 1.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.3s cubic-bezier(0.16, 1, 0.3, 1);
-        `;
-        document.body.appendChild(el);
-
-        requestAnimationFrame(() => {
-          el.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.3)`;
-          el.style.opacity = '0';
-        });
-
-        setTimeout(() => el.remove(), 1350);
-      }
-
-      const glow = document.createElement('span');
-      glow.style.cssText = `
-        position: fixed; left: ${x}px; top: ${y}px;
-        width: 10px; height: 10px;
-        border-radius: 50%;
-        background: rgba(${palette[0]}, 0.9);
-        box-shadow: 0 0 40px 14px rgba(${palette[0]}, 0.55);
-        pointer-events: none;
-        z-index: 9999;
-        transform: translate(-50%, -50%) scale(0);
-        opacity: 1;
-        transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 1s ease-out;
-      `;
-      document.body.appendChild(glow);
-      requestAnimationFrame(() => {
-        glow.style.transform = 'translate(-50%, -50%) scale(6)';
-        glow.style.opacity = '0';
-      });
-      setTimeout(() => glow.remove(), 1000);
-    }
-
-    function replayLoadingReveal() {
-      const activeView = document.querySelector('.view-content.active');
-      if (!activeView) return;
-      const items = activeView.querySelectorAll('.reveal, .reveal-stagger');
-      items.forEach((el, i) => {
-        el.classList.remove('in-view');
-        void el.offsetWidth;
-        setTimeout(() => el.classList.add('in-view'), 60 + i * 70);
-      });
-    }
-
-    function toggleTheme(event) {
-      const html = document.documentElement;
-      const isLight = html.getAttribute('data-theme') === 'light';
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
       const newTheme = isLight ? 'dark' : 'light';
-      const btn = document.getElementById('themeToggleBtn');
-      const logo = document.querySelector('.logo-brand-svg');
-
-      if (btn) {
-        btn.classList.add('spin');
-        setTimeout(() => btn.classList.remove('spin'), 450);
-      }
-
-      let originX = window.innerWidth / 2;
-      let originY = 40;
-      if (logo) {
-        const rect = logo.getBoundingClientRect();
-        originX = rect.left + rect.width / 2;
-        originY = rect.top + rect.height / 2;
-      } else if (event && typeof event.clientX === 'number' && event.clientX) {
-        originX = event.clientX;
-        originY = event.clientY;
-      }
-
-      const endRadius = Math.hypot(
-        Math.max(originX, window.innerWidth - originX),
-        Math.max(originY, window.innerHeight - originY)
-      );
-
-      const finishUp = () => {
-        spawnThemeBurst(originX, originY, newTheme === 'dark');
-        replayLoadingReveal();
-      };
-
-      if (logo) {
-        logo.classList.remove('pulse');
-        void logo.offsetWidth;
-        logo.classList.add('pulse');
-        setTimeout(() => logo.classList.remove('pulse'), 900);
-      }
-
+      const gsap = window.gsap;
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      if (!document.startViewTransition || reducedMotion) {
+      if (!gsap || reducedMotion) {
         applyThemeAttribute(newTheme);
-        finishUp();
         return;
       }
 
-      const transition = document.startViewTransition(() => {
-        applyThemeAttribute(newTheme);
+      const vitrinesActive = document.querySelector('#armarios.active');
+      const rect = button.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const radius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      ) + 2;
+      const circle = (size) => `circle(${size}px at ${x}px ${y}px)`;
+      const icons = button.querySelectorAll('svg');
+      const overlay = document.createElement('div');
+      overlay.className = 'theme-transition-overlay';
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.style.clipPath = vitrinesActive ? 'none' : circle(0);
+      if (vitrinesActive) {
+        overlay.style.opacity = '0';
+        overlay.style.background = getComputedStyle(document.documentElement).getPropertyValue('--bg-main');
+      }
+      document.body.appendChild(overlay);
+
+      themeTransition = gsap.timeline({
+        onComplete: () => {
+          overlay.remove();
+          themeTransition = undefined;
+        }
       });
 
-      transition.ready.then(() => {
-        document.documentElement.animate(
-          {
-            clipPath: [
-              `circle(0px at ${originX}px ${originY}px)`,
-              `circle(${endRadius}px at ${originX}px ${originY}px)`
-            ]
-          },
-          {
-            duration: 1400,
-            easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
-            pseudoElement: '::view-transition-new(root)'
-          }
-        );
-
-        spawnThemeBurst(originX, originY, newTheme === 'dark');
-      }).catch(() => { /* transição não suportada nesse navegador, ignora */ });
-
-      transition.finished.then(replayLoadingReveal).catch(replayLoadingReveal);
+      const coverDuration = vitrinesActive ? 0.25 : 0.58;
+      const cover = vitrinesActive ? { opacity: 1 } : { clipPath: circle(radius) };
+      themeTransition
+        .to(overlay, { ...cover, duration: coverDuration, ease: 'power3.inOut' }, 0)
+        .to(icons, { rotation: isLight ? -28 : 28, duration: Math.min(0.28, coverDuration), ease: 'power2.out' }, 0)
+        .call(applyThemeAttribute, [newTheme], coverDuration)
+        .to(overlay, { opacity: 0, duration: 0.42, ease: 'sine.inOut' }, coverDuration)
+        .to(icons, { rotation: 0, duration: 0.42, ease: 'power2.out', clearProps: 'transform' }, coverDuration);
     }
+
+    (function initHeroPlayback() {
+      const hero = document.querySelector('.hero-container');
+      const ring = hero.querySelector('.hero-video');
+      const background = hero.querySelector('.hero-background-video');
+      const glow = hero.querySelector('.hero-ring-glow');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let heroVisible = true;
+      let sheen;
+
+      function updateSheen() {
+        if (!sheen) return;
+        if (ring.paused || ring.readyState < 3 || reducedMotion.matches) {
+          sheen.pause();
+          if (reducedMotion.matches) sheen.progress(0);
+          return;
+        }
+
+        sheen.resume();
+      }
+
+      function updatePlayback() {
+        for (const video of [ring, background]) {
+          if (heroVisible && !document.hidden) {
+            video.play().catch(() => {});
+          } else {
+            video.pause();
+          }
+        }
+      }
+
+      ring.addEventListener('playing', updateSheen);
+      ring.addEventListener('pause', () => sheen?.pause());
+      ring.addEventListener('waiting', () => sheen?.pause());
+      document.addEventListener('visibilitychange', updatePlayback);
+      window.addEventListener('pageshow', updatePlayback);
+      reducedMotion.addEventListener('change', updateSheen);
+
+      if ('IntersectionObserver' in window) {
+        const visibility = new IntersectionObserver(([entry]) => {
+          heroVisible = entry.isIntersecting;
+          updatePlayback();
+        });
+        visibility.observe(hero);
+      } else {
+        updatePlayback();
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        sheen = window.gsap?.timeline({ paused: true, repeat: -1 })
+          .to(glow, { opacity: 0.42, duration: 4, ease: 'sine.inOut' })
+          .to(glow, { opacity: 0, duration: 4, ease: 'sine.inOut' });
+        updateSheen();
+      }, { once: true });
+    })();
 
     (function initTheme() {
       const saved = getStoredTheme();
@@ -1914,75 +2142,6 @@
       }, true);
     })();
 
-    (function enableHeroDragParallax() {
-      const hero = document.querySelector('.hero-container');
-      const wrapper = document.querySelector('.hero-bg-wrapper');
-      if (!hero || !wrapper) return;
-
-      const MAX_OFFSET = 46;
-      let isDragging = false;
-      let startX = 0;
-      let startY = 0;
-      let currentX = 0;
-      let currentY = 0;
-
-      function applyOffset(x, y) {
-        wrapper.style.transform = `translate(${x}px, ${y}px) scale(1.02)`;
-      }
-
-      hero.addEventListener('mousedown', (e) => {
-        isDragging = true;
-        startX = e.clientX - currentX;
-        startY = e.clientY - currentY;
-        wrapper.classList.add('no-transition');
-        hero.classList.add('dragging');
-      });
-
-      window.addEventListener('mousemove', (e) => {
-        if (!isDragging) return;
-        let x = e.clientX - startX;
-        let y = e.clientY - startY;
-        x = Math.max(-MAX_OFFSET, Math.min(MAX_OFFSET, x));
-        y = Math.max(-MAX_OFFSET * 0.4, Math.min(MAX_OFFSET * 0.4, y));
-        currentX = x;
-        currentY = y;
-        applyOffset(x, y);
-      });
-
-      function endDrag() {
-        if (!isDragging) return;
-        isDragging = false;
-        hero.classList.remove('dragging');
-        wrapper.classList.remove('no-transition');
-        currentX = 0;
-        currentY = 0;
-        applyOffset(0, 0);
-      }
-
-      window.addEventListener('mouseup', endDrag);
-      hero.addEventListener('mouseleave', endDrag);
-
-      hero.addEventListener('touchstart', (e) => {
-        const t = e.touches[0];
-        isDragging = true;
-        startX = t.clientX - currentX;
-        startY = t.clientY - currentY;
-        wrapper.classList.add('no-transition');
-      }, { passive: true });
-
-      hero.addEventListener('touchmove', (e) => {
-        if (!isDragging) return;
-        const t = e.touches[0];
-        let x = Math.max(-MAX_OFFSET, Math.min(MAX_OFFSET, t.clientX - startX));
-        let y = Math.max(-MAX_OFFSET * 0.4, Math.min(MAX_OFFSET * 0.4, t.clientY - startY));
-        currentX = x;
-        currentY = y;
-        applyOffset(x, y);
-      }, { passive: true });
-
-      hero.addEventListener('touchend', endDrag);
-    })();
- 
     // REDIRECIONAMENTO GOOGLE FORMS
     function redirectToGoogleForms(event) {
       event.preventDefault();
@@ -2001,10 +2160,10 @@
       }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 100 : 850);
     }
 
-    function toggleBaseAssistant() {
+    function toggleBaseAssistant(open) {
       const panel = document.getElementById('baseAssistantPanel');
       if (!panel) return;
-      panel.classList.toggle('open');
+      panel.classList.toggle('open', open ?? !panel.classList.contains('open'));
       if (panel.classList.contains('open')) document.getElementById('baseAssistantInput')?.focus();
     }
 
@@ -2024,11 +2183,11 @@
         navigate('produtos', document.querySelectorAll('.nav-item')[1]);
         return 'Em Joias você pode pesquisar peças, filtrar por categoria e adicionar itens ao carrinho.';
       }
-      if (pergunta.includes('associado') || pergunta.includes('cliente')) {
-        navigate('associados', document.querySelectorAll('.nav-item')[2]);
-        return 'A seção Clientes mostra a lista por grupo/status. Para se cadastrar, use Fale Conosco e continue pelo formulário.';
+      if (pergunta.includes('guia')) {
+        navigate('guia-brilhar');
+        return 'No Guia Brilhar, encontre atalhos para compras, vitrines e atendimento.';
       }
-      if (pergunta.includes('formulário') || pergunta.includes('formulario') || pergunta.includes('cadastro') || pergunta.includes('contato')) {
+      if (pergunta.includes('formulário') || pergunta.includes('formulario') || pergunta.includes('cadastro') || pergunta.includes('contato') || pergunta.includes('cliente') || pergunta.includes('associado')) {
         navigate('fale-conosco', document.querySelectorAll('.nav-item')[3]);
         return 'Em Fale Conosco você encontra o formulário de cadastro e o contato rápido pelo WhatsApp.';
       }
@@ -2036,7 +2195,7 @@
         navigate('armarios', document.querySelectorAll('.nav-item')[4]);
         return 'Na seção Vitrines você pode consultar números, localização e disponibilidade.';
       }
-      return 'Posso ajudar com Joias, Clientes, Formulário de cadastro, WhatsApp ou Vitrines.';
+      return 'Posso ajudar com Joias, Guia Brilhar, Formulário de cadastro, WhatsApp ou Vitrines.';
     }
 
     function usarSugestaoBase(texto) {
@@ -2088,7 +2247,6 @@
     let armariosPublic = [];
     let selectedArmarioStatus = 'all';
 
-    let associadosPublic = [];
  
     let selectedCategoryId = 'all';
 
@@ -2174,7 +2332,7 @@
 
     async function carregarArmariosPublic() {
       try {
-        const resposta = await fetch('/api/armarios');
+        const resposta = await fetch('/api/vitrines');
         if (resposta.ok) {
           const dados = await resposta.json();
           if (Array.isArray(dados)) {
@@ -2182,8 +2340,7 @@
               id: a.id,
               numero: a.numero,
               localizacao: a.localizacao || '-',
-              status: a.status || 'Disponível',
-              nome_completo: a.nome_completo || a.associado_nome || ''
+              status: a.status || 'Disponível'
             }));
           }
         }
@@ -2192,69 +2349,6 @@
       }
       renderArmarioStatusPills();
       filterArmariosPublic();
-    }
-
-    // ===== CLIENTES (ABA PÚBLICA) =====
-    // Por privacidade, esta lista pública nunca exibe nome ou matrícula do
-    // cliente — apenas grupo/categoria e status. Os dados vêm do
-    // mesmo backend usado pelo painel admin (admin.html), via /api/associados.
-    async function carregarAssociadosPublic() {
-      const tbody = document.getElementById('tblAssociadosPublic');
-      try {
-        const resposta = await fetch('/api/associados');
-        if (resposta.ok) {
-          const dados = await resposta.json();
-          if (Array.isArray(dados)) {
-            associadosPublic = dados.map((a) => ({
-              id: a.id,
-              curso: a.curso || a.curso_departamento || a.departamento || 'Não informado',
-              status: a.status || (a.ativo ? 'Ativo' : 'Inativo')
-            }));
-          }
-        } else {
-          console.warn('Falha ao buscar /api/associados:', resposta.status);
-        }
-      } catch (erro) {
-        console.warn('Não foi possível carregar os clientes do backend.', erro);
-      }
-
-      if (!associadosPublic.length && tbody) {
-        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color: var(--text-muted); font-style: italic;">Nenhum cliente cadastrado no momento.</td></tr>';
-        renderPaginacao('paginacaoAssociadosPublic', 'associadosPublic', 1, 1, 0, 'renderAssociadosPublic');
-        return;
-      }
-
-      getEstadoPaginacao('associadosPublic').pagina = 1;
-      renderAssociadosPublic();
-    }
-
-    function statusAssociadoClassePublic(status) {
-      const s = (status || '').toLowerCase();
-      if (s === 'ativo') return 'active';
-      if (s === 'inativo') return 'inactive';
-      return 'warning';
-    }
-
-    function renderAssociadosPublic() {
-      const tbody = document.getElementById('tblAssociadosPublic');
-      if (!tbody) return;
-
-      const { pageItens, paginaAtual, totalPaginas, totalItens } = paginar(associadosPublic, 'associadosPublic', 10);
-
-      if (!totalItens) {
-        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color: var(--text-muted); font-style: italic;">Nenhum cliente cadastrado no momento.</td></tr>';
-        renderPaginacao('paginacaoAssociadosPublic', 'associadosPublic', totalPaginas, paginaAtual, totalItens, 'renderAssociadosPublic');
-        return;
-      }
-
-      tbody.innerHTML = pageItens.map((a) => `
-        <tr>
-          <td>${escapeHtml(a.curso)}</td>
-          <td><span class="status-tag ${statusAssociadoClassePublic(a.status)}">${escapeHtml(a.status)}</span></td>
-          <td><button class="btn btn-ghost" style="padding: 6px 12px; font-size: 0.7rem;" onclick="openViewModal('${escapeHtml(a.curso).replace(/'/g, "&#39;")}', '${escapeHtml(a.status).replace(/'/g, "&#39;")}')">Ver</button></td>
-        </tr>
-      `).join('');
-      renderPaginacao('paginacaoAssociadosPublic', 'associadosPublic', totalPaginas, paginaAtual, totalItens, 'renderAssociadosPublic');
     }
 
     // ===== CATEGORIAS: LABEL / PILLS / SELECT / GERENCIAMENTO =====
@@ -2560,20 +2654,21 @@
       const total = lista.length;
       const disponiveis = lista.filter((a) => a.status === 'Disponível').length;
       const ocupados = lista.filter((a) => a.status === 'Ocupado').length;
-      container.innerHTML = `
+      const tiles = [
+        [total, 'Vitrines cadastradas', 'M2 8l4-4h12l4 4-10 13L2 8Zm0 0h20M8 4l4 17 4-17'],
+        [disponiveis, 'Dispon&iacute;veis', 'M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10Z'],
+        [ocupados, 'Ocupadas', 'M6 10V7a6 6 0 0 1 12 0v3M4 10h16v12H4zM12 15v2'],
+      ];
+
+      container.innerHTML = tiles.map(([value, label, path]) => `
         <div class="armario-summary-tile">
-          <div class="ast-value">${total}</div>
-          <div class="ast-label">Vitrines Cadastradas</div>
+          <svg class="ast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>
+          <div>
+            <span class="ast-value">${value}</span>
+            <span class="ast-label">${label}</span>
+          </div>
         </div>
-        <div class="armario-summary-tile">
-          <div class="ast-value">${disponiveis}</div>
-          <div class="ast-label">Disponíveis</div>
-        </div>
-        <div class="armario-summary-tile">
-          <div class="ast-value">${ocupados}</div>
-          <div class="ast-label">Ocupadas</div>
-        </div>
-      `;
+      `).join('');
     }
 
     let ultimaListaArmariosFiltrada = null;
@@ -2585,9 +2680,7 @@
       const filtrados = armariosPublic.filter((a) => {
         const numero = String(a.numero || '').toLowerCase();
         const local = (a.localizacao || '').toLowerCase();
-        const nome = (a.nome_completo || '').toLowerCase();
-
-        const combinaTexto = !termo || numero.includes(termo) || local.includes(termo) || nome.includes(termo);
+        const combinaTexto = !termo || numero.includes(termo) || local.includes(termo);
         const combinaStatus = selectedArmarioStatus === 'all' || a.status === selectedArmarioStatus;
 
         return combinaTexto && combinaStatus;
@@ -2597,34 +2690,34 @@
       getEstadoPaginacao('armariosPublic').pagina = 1;
 
       renderArmariosSummary(armariosPublic);
-      renderArmariosTablePublic(filtrados);
+      renderVitrinesPublic(filtrados);
     }
 
-    function renderArmariosTablePublic(lista) {
-      const tbody = document.getElementById('tblArmariosPublic');
-      if (!tbody) return;
+    function renderVitrinesPublic(lista) {
+      const grid = document.getElementById('vitrineGrid');
+      if (!grid) return;
 
       const listaBase = lista || ultimaListaArmariosFiltrada || armariosPublic;
       const { pageItens, paginaAtual, totalPaginas, totalItens } = paginar(listaBase, 'armariosPublic', 10);
 
-      if (!listaBase.length) {
-        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color: var(--text-muted); font-style: italic;">Nenhuma vitrine encontrada.</td></tr>';
-        renderPaginacao('paginacaoArmariosPublic', 'armariosPublic', totalPaginas, paginaAtual, totalItens, 'rerenderArmariosPublicPaginaAtual');
-        return;
-      }
+      grid.innerHTML = pageItens.map((a) => {
+        const statusClass = statusArmarioClassePublic(a.status);
+        return `
+          <li class="vitrine-card">
+            <div class="vitrine-card-details">
+              <span class="badge-rm">N&ordm; ${escapeHtml(a.numero)}</span>
+              <span class="status-tag ${statusClass}">${escapeHtml(a.status)}</span>
+              <p class="vitrine-card-location">${escapeHtml(a.localizacao || '-')}</p>
+            </div>
+          </li>
+        `;
+      }).join('') || '<li class="vitrine-empty">Nenhuma vitrine encontrada.</li>';
 
-      tbody.innerHTML = pageItens.map((a) => `
-        <tr>
-          <td><span class="badge-rm">Nº ${escapeHtml(a.numero)}</span></td>
-          <td>${escapeHtml(a.localizacao || '-')}</td>
-          <td><span class="status-tag ${statusArmarioClassePublic(a.status)}">${escapeHtml(a.status)}</span></td>
-        </tr>
-      `).join('');
       renderPaginacao('paginacaoArmariosPublic', 'armariosPublic', totalPaginas, paginaAtual, totalItens, 'rerenderArmariosPublicPaginaAtual');
     }
 
     function rerenderArmariosPublicPaginaAtual() {
-      renderArmariosTablePublic(ultimaListaArmariosFiltrada || armariosPublic);
+      renderVitrinesPublic(ultimaListaArmariosFiltrada || armariosPublic);
     }
  
     // NAVEGAÇÃO DE SEÇÕES
@@ -2636,7 +2729,7 @@
       if (targetView) targetView.classList.add('active');
       if (element) element.classList.add('active');
 
-      const idx = { 'inicio': 0, 'produtos': 1, 'associados': 2, 'fale-conosco': 3, 'armarios': 4 }[viewId];
+      const idx = { 'inicio': 0, 'produtos': 1, 'guia-brilhar': 2, 'fale-conosco': 3, 'armarios': 4 }[viewId];
       if (idx !== undefined) {
         const desktopItems = document.querySelectorAll('.nav-item');
         const mobileItems = document.querySelectorAll('.mobile-nav-item');
@@ -2650,12 +2743,9 @@
       if (viewId === 'armarios') {
         carregarArmariosPublic();
       }
-      if (viewId === 'associados') {
-        carregarAssociadosPublic();
-      }
     }
 
-    const dragNavigationViews = ['inicio', 'produtos', 'associados', 'fale-conosco', 'armarios'];
+    const dragNavigationViews = ['inicio', 'produtos', 'guia-brilhar', 'fale-conosco', 'armarios'];
     let dragStartX = null;
     let dragMoved = false;
     let bloquearProximoClique = false;
@@ -2747,16 +2837,6 @@
       closeMobileMenu();
     }
  
-    function openViewModal(curso, status) {
-      document.getElementById('v-curso').innerText = curso;
-      document.getElementById('v-status').innerText = status;
-      document.getElementById('viewModal').classList.add('active');
-    }
- 
-    function closeViewModal() {
-      document.getElementById('viewModal').classList.remove('active');
-    }
- 
     function saveProduct(e) {
       e.preventDefault();
       const name = document.getElementById('nameInput').value;
@@ -2800,41 +2880,6 @@
         });
     }
  
-    // SLIDER HERO
-    const heroData = [
-      { title: "Joias Exclusivas para Momentos Inesquecíveis", desc: "Peças em ouro e pedras selecionadas, com design refinado, acabamento impecável e atendimento personalizado para cada ocasião especial." },
-      { title: "Ouro 18k, Diamantes e Pedras Preciosas", desc: "Materiais de origem certificada, lapidação primorosa e a garantia de que cada peça foi feita para durar por gerações." },
-      { title: "Atendimento Personalizado, do Desenho à Entrega", desc: "Nossa equipe acompanha você na escolha, na criação sob medida e no pós-venda, com manutenção e garantia em todas as peças." }
-    ];
- 
-    let heroIndex = 0;
-    let heroTimer = setInterval(nextHeroSlide, 6000);
- 
-    function setHeroSlide(index) {
-      clearInterval(heroTimer);
-      heroIndex = index;
-      updateHero();
-      heroTimer = setInterval(nextHeroSlide, 6000);
-    }
- 
-    function nextHeroSlide() {
-      heroIndex = (heroIndex + 1) % heroData.length;
-      updateHero();
-    }
- 
-    function updateHero() {
-      const backgrounds = document.querySelectorAll('.hero-bg');
-      const tabs = document.querySelectorAll('.hero-tab');
-      const titleEl = document.querySelector('.hero-title');
-      const descEl = document.querySelector('.hero-description');
- 
-      backgrounds.forEach((bg, idx) => bg.classList.toggle('active', idx === heroIndex));
-      tabs.forEach((tab, idx) => tab.classList.toggle('active', idx === heroIndex));
- 
-      if(titleEl) titleEl.innerText = heroData[heroIndex].title;
-      if(descEl) descEl.innerText = heroData[heroIndex].desc;
-    }
- 
     // SCROLL-TRIGGERED REVEAL
     let revealObserver;
     function refreshRevealObserver() {
@@ -2862,8 +2907,9 @@
       const ctx = canvas.getContext('2d');
 
       function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+        const scale = Math.min(1, 1600 / window.innerWidth, 1000 / window.innerHeight);
+        canvas.width = Math.round(window.innerWidth * scale);
+        canvas.height = Math.round(window.innerHeight * scale);
         generateScene();
       }
 
@@ -2975,9 +3021,11 @@
 
           ctx.beginPath();
           ctx.fillStyle = `rgba(${color}, ${alpha})`;
-          if (!light) {
+          if (!light && star.layer === 2) {
             ctx.shadowColor = `rgba(${color}, ${Math.min(alpha + 0.25, 1)})`;
-            ctx.shadowBlur = star.size * (2.5 + star.layer * 1.5);
+            ctx.shadowBlur = star.size * 4;
+          } else {
+            ctx.shadowBlur = 0;
           }
           ctx.arc(px, py, star.size, 0, Math.PI * 2);
           ctx.fill();
@@ -3018,8 +3066,15 @@
         shootingStars = shootingStars.filter((s) => s.life > 0 && s.y < canvas.height + 50);
       }
 
+      const frameInterval = 1000 / 30;
+      let lastFrame = -frameInterval;
       let t = 0;
-      function animate() {
+      function animate(timestamp) {
+        requestAnimationFrame(animate);
+        const elapsed = timestamp - lastFrame;
+        if (elapsed < frameInterval || document.hidden) return;
+        lastFrame = timestamp - elapsed % frameInterval;
+
         parX += (mouseX - parX) * 0.03;
         parY += (mouseY - parY) * 0.03;
 
@@ -3030,16 +3085,14 @@
         drawShootingStars();
 
         t += 1;
-        requestAnimationFrame(animate);
       }
-      animate();
+      requestAnimationFrame(animate);
     })();
  
     window.onload = function() {
       carregarCategorias();
       carregarProdutos();
       carregarArmariosPublic();
-      carregarAssociadosPublic();
       loadCart();
       renderCart();
       refreshRevealObserver();

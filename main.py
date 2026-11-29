@@ -124,6 +124,10 @@ def garantir_colunas_vendas():
 
 garantir_colunas_vendas()
 
+with engine.begin() as conn:
+    if Produto is not None and 'arquivado' not in {coluna['name'] for coluna in inspect(conn).get_columns('produtos')}:
+        conn.execute(text('ALTER TABLE produtos ADD COLUMN arquivado BOOLEAN NOT NULL DEFAULT FALSE'))
+
 def garantir_colunas_itens_venda():
     with engine.begin() as conn:
         inspector = inspect(conn)
@@ -185,7 +189,8 @@ app.include_router(fornecedor_router)
 app.include_router(variacao_router)
 app.include_router(venda_router)
 app.include_router(associado_router)
-app.include_router(armario_router)
+app.include_router(armario_router, prefix="/api/vitrines", tags=["Vitrines"])
+app.include_router(armario_router, prefix="/api/armarios", include_in_schema=False)
 app.include_router(assistente_router)
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -336,17 +341,17 @@ def obter_perfil_usuario(usuario_obj):
 
 @app.get("/", response_class=HTMLResponse)
 async def pagina_inicial(request: Request, db: Session = Depends(get_db)):
-    produtos = db.query(Produto).all() if Produto else []
+    produtos = db.query(Produto).filter(Produto.arquivado.is_(False)).all() if Produto else []
     return templates.TemplateResponse(request=request, name="base.html", context={"produtos": produtos})
 
 @app.get("/visualizacao", response_class=HTMLResponse)
 async def pagina_visualizacao(request: Request, db: Session = Depends(get_db)):
-    produtos = db.query(Produto).all() if Produto else []
+    produtos = db.query(Produto).filter(Produto.arquivado.is_(False)).all() if Produto else []
     return templates.TemplateResponse(request=request, name="public/visualizacao.html", context={"produtos": produtos})
 
 @app.get("/dashboard", response_class=HTMLResponse)
 async def pagina_dashboard(request: Request, db: Session = Depends(get_db)):
-    total_produtos = db.query(Produto).count() if Produto else 0
+    total_produtos = db.query(Produto).filter(Produto.arquivado.is_(False)).count() if Produto else 0
     total_categorias = db.query(Categoria).count() if Categoria else 0
     total_fornecedores = db.query(Fornecedor).count() if Fornecedor else 0
     vendas_formatadas = []
@@ -387,7 +392,7 @@ async def pagina_dashboard(request: Request, db: Session = Depends(get_db)):
 
 @app.get("/dashboard/produtos", response_class=HTMLResponse)
 async def pagina_dashboard_produtos(request: Request, db: Session = Depends(get_db)):
-    produtos = db.query(Produto).all() if Produto else []
+    produtos = db.query(Produto).filter(Produto.arquivado.is_(False)).all() if Produto else []
     categorias = db.query(Categoria).all() if Categoria else []
     return templates.TemplateResponse(request=request, name="admin/produtos.html", context={"produtos": produtos, "categorias": categorias})
 
@@ -403,7 +408,7 @@ async def pagina_dashboard_fornecedores(request: Request, db: Session = Depends(
 
 @app.get("/dashboard/vendas", response_class=HTMLResponse)
 async def pagina_dashboard_vendas(request: Request, db: Session = Depends(get_db)):
-    produtos = db.query(Produto).all() if Produto else []
+    produtos = db.query(Produto).filter(Produto.arquivado.is_(False)).all() if Produto else []
     vendas_formatadas = []
     faturamento = 0.0
 
@@ -469,7 +474,7 @@ async def api_listar_produtos(db: Session = Depends(get_db)):
     if not Produto:
         return []
     retorno = []
-    for p in db.query(Produto).all():
+    for p in db.query(Produto).filter(Produto.arquivado.is_(False)).all():
         variacoes = []
         if hasattr(p, "variacoes"):
             for v in p.variacoes:

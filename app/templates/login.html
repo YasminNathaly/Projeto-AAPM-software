@@ -7,7 +7,7 @@
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600..900&display=swap" rel="stylesheet">
 
   <style>
     :root[data-theme="dark"] {
@@ -59,7 +59,7 @@
       margin: 0;
       padding: 0;
       box-sizing: border-box;
-      font-family: 'Poppins', 'Inter', sans-serif;
+      font-family: 'Nunito', 'Arial Rounded MT Bold', sans-serif;
       transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
     }
 
@@ -133,8 +133,8 @@
       background: var(--bg-surface-hover);
     }
 
-    .logo-brand-svg {
-      height: 42px;
+    .brand-image {
+      height: 54px;
       width: auto;
       display: block;
       border-radius: 18px;
@@ -142,60 +142,9 @@
       transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
     }
 
-    .brand-logo:hover .logo-brand-svg {
+    .brand-logo:hover .brand-image {
       box-shadow: 0 6px 18px rgba(201, 162, 75, 0.55);
       transform: translateY(-1px);
-    }
-
-    .brand-wordmark {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 2px;
-      padding-left: 14px;
-      border-left: 1px solid var(--border-color);
-      line-height: 1;
-    }
-
-    .brand-wordmark-text {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 1.5rem;
-      letter-spacing: 0.09em;
-      background: linear-gradient(90deg, #f0d58a 0%, #b58a2c 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      color: #c9a24b;
-      position: relative;
-      width: fit-content;
-    }
-
-    .brand-wordmark-text::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      bottom: -3px;
-      width: 100%;
-      height: 2px;
-      border-radius: 2px;
-      background: linear-gradient(90deg, #f0d58a 0%, #b58a2c 100%);
-      transform: scaleX(0.35);
-      transform-origin: left;
-      transition: transform 0.35s var(--ease);
-      opacity: 0.85;
-    }
-
-    .brand-logo:hover .brand-wordmark-text::after {
-      transform: scaleX(1);
-    }
-
-    .brand-wordmark-sub {
-      font-size: 0.6rem;
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--text-dark);
-      margin-top: 4px;
     }
 
     .top-nav {
@@ -216,7 +165,7 @@
       color: var(--text-muted);
       text-decoration: none;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 750;
       letter-spacing: 0.04em;
       border-radius: var(--radius-pill);
       cursor: pointer;
@@ -316,7 +265,7 @@
       font-size: 0.72rem;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      font-weight: 700;
+      font-weight: 800;
       margin-bottom: 0.8rem;
     }
 
@@ -328,7 +277,7 @@
       padding: 0.8rem 0.9rem;
       font-size: 0.8rem;
       line-height: 1.5;
-      font-weight: 600;
+      font-weight: 750;
     }
 
     .error-message.show,
@@ -362,7 +311,7 @@
       font-size: 0.76rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .form-control {
@@ -394,7 +343,7 @@
       min-height: 48px;
       border-radius: 14px;
       border: 1px solid transparent;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.02em;
       cursor: pointer;
       transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background-color .2s ease;
@@ -427,7 +376,7 @@
       border: none;
       background: transparent;
       color: var(--primary);
-      font-weight: 600;
+      font-weight: 750;
       cursor: pointer;
       text-decoration: underline;
       text-underline-offset: 3px;
@@ -450,7 +399,7 @@
     .form-footer a {
       color: var(--primary);
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 750;
     }
 
     .login-lockout-countdown {
@@ -458,7 +407,7 @@
       margin-top: 0.75rem;
       color: var(--danger);
       font-size: 0.76rem;
-      font-weight: 600;
+      font-weight: 750;
       text-align: center;
     }
 
@@ -551,13 +500,13 @@
       align-items: center;
       justify-content: center;
       color: #120f0c;
-      font-weight: 800;
+      font-weight: 850;
       font-size: 0.62rem;
     }
 
     .launch-base-scene span {
       color: rgba(255,255,255,.72);
-      font: 600 0.72rem/1 'Poppins', sans-serif;
+      font: 750 0.72rem/1 'Nunito', 'Arial Rounded MT Bold', sans-serif;
       letter-spacing: .16em;
       text-transform: uppercase;
     }
@@ -690,7 +639,7 @@
       width: 100%;
       text-align: center;
       font-size: 1.3rem;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0;
       padding: 0.7rem 0;
     }
@@ -779,16 +728,15 @@
       :root { --header-height: 64px; }
       header.main-header { padding: 0 4vw; }
       .brand-logo { gap: 12px; }
-      .logo-brand-svg { height: 32px; }
-      .brand-wordmark { padding-left: 10px; }
-      .brand-wordmark-text { font-size: 1.2rem; }
-      .brand-wordmark-sub { display: none; }
+      .brand-image { height: 40px; }
       .nav-item { padding: 7px 12px; font-size: 0.72rem; }
       .login-box { padding: 1.75rem; }
       main.wrapper { padding: 1rem; }
       .login-header h1 { font-size: 1.6rem; }
       .modal-box { padding: 1.75rem; }
     }
+    body { font-weight: 650; }
+    button, input, select, textarea { font-weight: inherit; }
   </style>
 </head>
 <body>
@@ -805,31 +753,7 @@
 
   <header class="main-header">
     <a href="/" class="brand-logo">
-      <svg class="logo-brand-svg" viewBox="0 0 320 100" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="jewelBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#2a2110"/>
-            <stop offset="100%" stop-color="#0d0a04"/>
-          </linearGradient>
-          <linearGradient id="jewelGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#f6e2a0"/>
-            <stop offset="100%" stop-color="#b58a2c"/>
-          </linearGradient>
-        </defs>
-        <rect width="320" height="100" rx="10" fill="url(#jewelBgGrad)"/>
-        <rect x="4" y="4" width="312" height="92" rx="7" fill="none" stroke="url(#jewelGoldGrad)" stroke-width="1.5" opacity="0.7"/>
-        <!-- diamante -->
-        <g transform="translate(34 26)">
-          <polygon points="12,0 36,0 48,16 24,48 0,16" fill="url(#jewelGoldGrad)"/>
-          <polyline points="0,16 48,16" stroke="#0d0a04" stroke-width="1.6" fill="none" opacity="0.55"/>
-          <polyline points="12,0 18,16 24,48 30,16 36,0" stroke="#0d0a04" stroke-width="1.6" fill="none" opacity="0.55"/>
-        </g>
-        <text x="100" y="62" font-family="'Cinzel', 'Times New Roman', serif" font-size="34" font-weight="700" letter-spacing="3" fill="url(#jewelGoldGrad)">JOALHERIA</text>
-      </svg>
-      <div class="brand-wordmark">
-        <span class="brand-wordmark-text">JOIAS</span>
-        <span class="brand-wordmark-sub">Alta Joalheria</span>
-      </div>
+      <img class="brand-image" src="/static/assets/logo%20joalheria.png" alt="Brilhar Joalheria" width="2172" height="724">
     </a>
 
     <nav class="top-nav">
@@ -1027,7 +951,7 @@
     function toggleTheme(event) {
       const currentTheme = htmlElement.getAttribute('data-theme');
       const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-      const logo = document.querySelector('.logo-brand-svg');
+      const logo = document.querySelector('.brand-image');
       const rect = logo?.getBoundingClientRect();
       const originX = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
       const originY = rect ? rect.top + rect.height / 2 : 40;

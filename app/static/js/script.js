@@ -11,7 +11,7 @@
       fornecedor: '/api/fornecedores',
       produto: '/api/produtos',
       associado: '/api/associados',
-      armario: '/api/armarios',
+      armario: '/api/vitrines',
       usuario: '/api/usuarios',
       venda: '/api/vendas',
       upload: '/api/upload-imagem'
@@ -235,7 +235,7 @@
       fornecedor: { nome: 'Fornecedor', genero: 'm' },
       produto: { nome: 'Produto', genero: 'm' },
       associado: { nome: 'Associado', genero: 'm' },
-      armario: { nome: 'Armário', genero: 'm' },
+      armario: { nome: 'Vitrine', genero: 'f' },
       usuario: { nome: 'Usuário', genero: 'm' },
       venda: { nome: 'Venda', genero: 'f' }
     };
@@ -365,7 +365,7 @@
           apiFetch(API_URLS.fornecedor),
           apiFetch(API_URLS.produto),
           apiFetch(API_URLS.associado),
-          apiFetch(API_URLS.armario),
+          apiFetch(API_URLS.armario + '/admin'),
           apiFetch(API_URLS.usuario),
           apiFetch(API_URLS.venda)
         ]);
@@ -589,7 +589,7 @@
       vendas.slice(0, 3).forEach(v => itens.push({ tipo: 'venda', titulo: 'Nova venda registrada', sub: `${v.produto_nome} · ${v.data_venda || ''}`, ordem: v.id }));
       produtos.slice(-2).reverse().forEach(p => itens.push({ tipo: 'produto', titulo: 'Produto cadastrado', sub: p.nome, ordem: p.id }));
       associados.slice(-2).reverse().forEach(a => itens.push({ tipo: 'associado', titulo: 'Associado cadastrado', sub: a.nome, ordem: a.id }));
-      armarios.slice(-2).reverse().forEach(a => itens.push({ tipo: 'armario', titulo: 'Armário cadastrado', sub: `Nº ${a.numero} · ${a.status}`, ordem: a.id }));
+      armarios.slice(-2).reverse().forEach(a => itens.push({ tipo: 'armario', titulo: 'Vitrine cadastrada', sub: `Nº ${a.numero} · ${a.status}`, ordem: a.id }));
       usuarios.slice(-2).reverse().forEach(u => itens.push({ tipo: 'usuario', titulo: 'Novo usuário cadastrado', sub: u.nome, ordem: u.id }));
       categorias.slice(-1).reverse().forEach(c => itens.push({ tipo: 'categoria', titulo: 'Categoria cadastrada', sub: c.nome, ordem: c.id }));
       fornecedores.slice(-1).reverse().forEach(f => itens.push({ tipo: 'fornecedor', titulo: 'Fornecedor cadastrado', sub: f.nome, ordem: f.id }));
@@ -900,7 +900,7 @@
       'fornecedor': ['Fornecedores', 'Cadastro e histórico de fornecedores.', 'Novo Fornecedor'],
       'produto': ['Produtos', 'Catálogo e controle de itens.', 'Novo Produto'],
       'associado': ['Associados', 'Consulta e cadastro dos associados da Joalheria.', 'Novo Associado'],
-      'armario': ['Armários', 'Controle de disponibilidade e ocupação dos armários.', 'Novo Armário'],
+      'armario': ['Vitrines', 'Controle de disponibilidade e ocupação das vitrines.', 'Nova vitrine'],
       'usuario': ['Usuários', 'Controle de acessos e permissões.', 'Novo Usuário'],
       'venda': ['Vendas', 'Registro de pedidos e transações.', 'Nova Venda'],
       'relatorio': ['Relatório de Vendas', 'Faturamento, produtos mais vendidos e formas de pagamento.', '']
@@ -1010,7 +1010,7 @@
 
     const commandModules = [
       ['dashboard', 'Visão geral'], ['categoria', 'Categorias'], ['fornecedor', 'Fornecedores'],
-      ['produto', 'Produtos'], ['associado', 'Associados'], ['armario', 'Armários'],
+      ['produto', 'Produtos'], ['associado', 'Associados'], ['armario', 'Vitrines'],
       ['usuario', 'Usuários'], ['venda', 'Vendas'], ['relatorio', 'Relatório']
     ];
 
@@ -1144,7 +1144,7 @@
       const html = document.documentElement;
       const isLight = html.getAttribute('data-theme') === 'light';
       const newTheme = isLight ? 'dark' : 'light';
-      const logo = document.querySelector('.logo-joalheria-svg');
+      const logo = document.querySelector('.brand-image');
 
       let originX = 66;
       let originY = 60;
@@ -1611,7 +1611,7 @@
           <td>${escapeHTML(item.nome_completo) || '-'}</td>
           <td>${renderAcoes('arm', item.id)}</td>
         </tr>
-      `).join('') : emptyRow(5, 'Nenhum armário cadastrado.');
+      `).join('') : emptyRow(5, 'Nenhuma vitrine cadastrada.');
       renderPaginacaoControles('pagArmarios', 'armario', lista.length);
     }
 
@@ -1700,9 +1700,9 @@
           ];
         case 'armario':
           return [
-            { value: armarios.length, label: 'Armários Cadastrados' },
+            { value: armarios.length, label: 'Vitrines cadastradas' },
             { value: armarios.filter(a => a.status === 'Disponível').length, label: 'Disponíveis' },
-            { value: armarios.filter(a => a.status === 'Ocupado').length, label: 'Ocupados' }
+            { value: armarios.filter(a => a.status === 'Ocupado').length, label: 'Ocupadas' }
           ];
         case 'usuario':
           return [
@@ -1765,7 +1765,7 @@
         case 'associado':
           return associados.slice(-3).reverse().map(a => ({ title: a.nome, sub: a.email || a.telefone || '-' }));
         case 'armario':
-          return armarios.slice(-3).reverse().map(a => ({ title: 'Armário ' + a.numero, sub: a.status || 'Disponível' }));
+          return armarios.slice(-3).reverse().map(a => ({ title: 'Vitrine ' + a.numero, sub: a.status || 'Disponível' }));
         case 'usuario':
           return usuarios.slice(-3).reverse().map(u => ({ title: u.nome, sub: u.perfil }));
         case 'venda':
@@ -2266,8 +2266,10 @@
           if (submitBtn) submitBtn.innerText = '+ Cadastrar Produto';
           const assocBtn = document.getElementById('assocSubmitBtn');
           if (assocBtn) assocBtn.innerText = '+ Cadastrar Associado';
-          const armBtn = document.getElementById('armSubmitBtn');
-          if (armBtn) armBtn.innerText = '+ Cadastrar Armário';
+          if (endpointKey === 'armario') {
+            document.getElementById('armId').value = '';
+            document.getElementById('armSubmitBtn').innerText = '+ Cadastrar vitrine';
+          }
           const vendaBtn = document.getElementById('vendaSubmitBtn');
           if (vendaBtn) vendaBtn.innerText = '+ Concluir Venda';
           const vendaResumo = document.getElementById('vendaResumoWrap');
@@ -2415,8 +2417,7 @@
         nome_completo: document.getElementById('armNomeCompleto').value || null
       };
       const endpoint = id ? `${API_URLS.armario}/${id}` : API_URLS.armario;
-      salvarNoBanco(endpoint, payload, e, id ? 'PUT' : 'POST', 'armario');
-      document.getElementById('armId').value = '';
+      return salvarNoBanco(endpoint, payload, e, id ? 'PUT' : 'POST', 'armario');
     }
 
     function addUsuario(e) {

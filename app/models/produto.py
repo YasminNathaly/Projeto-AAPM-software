@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey
+from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey, false
 from sqlalchemy.orm import relationship, Session
 from app.database import Base
 from app.models.variacao import VariacaoProduto  # <-- Ajuste o caminho se o nome do arquivo for diferente
@@ -14,6 +14,7 @@ class Produto(Base):
     preco = Column(Float, nullable=False)
     estoque = Column(Integer, default=0)
     disponivel = Column(Boolean, default=True)
+    arquivado = Column(Boolean, nullable=False, server_default=false())
 
     # Removido 'primary_key=True' para não conflitar com o id
     quantidade = Column(Integer, default=0, nullable=True)
@@ -32,6 +33,7 @@ class Produto(Base):
 # ==========================================
 def buscar_produtos_paginado(db: Session, pagina: int = 1, limite: int = 12):
     offset = (pagina - 1) * limite
-    total = db.query(Produto).count()
-    itens = db.query(Produto).order_by(Produto.id.desc()).offset(offset).limit(limite).all()
+    catalogo = db.query(Produto).filter(Produto.arquivado.is_(False))
+    total = catalogo.count()
+    itens = catalogo.order_by(Produto.id.desc()).offset(offset).limit(limite).all()
     return itens, total
