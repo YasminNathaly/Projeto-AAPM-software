@@ -5,12 +5,14 @@ def listar(db: Session):
     return db.query(Armario).all()
 
 def criar(db: Session, armario):
-    dados = armario.model_dump() if hasattr(armario, "model_dump") else armario.dict()
-    db_armario = Armario(**dados)
-    db.add(db_armario)
+    return criar_lote(db, [armario])[0]
+
+
+def criar_lote(db: Session, vitrines):
+    registros = [Armario(**dados.model_dump()) for dados in vitrines]
+    db.add_all(registros)
     db.commit()
-    db.refresh(db_armario)
-    return db_armario
+    return registros
 
 def atualizar(db: Session, armario_id: int, armario):
     db_armario = db.query(Armario).filter(Armario.id == armario_id).first()

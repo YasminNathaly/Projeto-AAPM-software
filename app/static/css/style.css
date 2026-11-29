@@ -752,6 +752,156 @@
     /* MEXI AQUI: variante azul para o botão de gerar comprovante, pra não confundir com editar/excluir */
     .action-btn.info:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 
+    .record-panel {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .record-panel-title {
+      color: var(--text-main);
+      font-size: clamp(1.3rem, 2.5vw, 1.9rem);
+      font-weight: 850;
+      line-height: 1.15;
+    }
+
+    .record-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+      gap: clamp(0.75rem, 1.5vw, 1.25rem);
+      list-style: none;
+    }
+
+    .record-card {
+      display: flex;
+      position: relative;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+      padding: clamp(0.9rem, 1.5vw, 1.3rem);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      background: linear-gradient(145deg, var(--primary-soft), transparent 55%), var(--bg-card);
+      box-shadow: 0 10px 30px rgba(14, 10, 5, 0.12);
+      transition: border-color .24s var(--ease), box-shadow .24s var(--ease);
+    }
+
+    .record-card:is(:hover, :focus-within) {
+      border-color: var(--primary-soft-border);
+      box-shadow: 0 14px 28px rgba(37, 27, 11, 0.18);
+    }
+
+    .record-head { display: flex; align-items: flex-start; gap: 0.75rem; }
+    .record-icon {
+      flex: 0 0 3rem;
+      width: 3rem;
+      height: 3rem;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--primary-soft-border);
+      border-radius: 13px;
+      overflow: hidden;
+      color: var(--primary-hover);
+      background: var(--primary-soft);
+    }
+    .record-icon svg { width: 1.25rem; height: 1.25rem; }
+    .record-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .record-heading { min-width: 0; flex: 1; }
+    .record-heading h4 {
+      margin-top: 0.25rem;
+      font-size: 1.05rem;
+      font-weight: 850;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    .record-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem 0.5rem; }
+    .record-label, .record-facts dt {
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 750;
+    }
+    .record-detail-trigger { border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+    .record-detail-trigger::after { content: ''; position: absolute; inset: 0; }
+    .record-card .action-btn-group { position: relative; z-index: 1; }
+    .record-description { color: var(--text-muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+    .record-facts { display: grid; gap: 0.65rem 1rem; }
+    .sale-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .record-facts dd { margin-top: 0.12rem; font-size: 0.88rem; line-height: 1.3; overflow-wrap: anywhere; }
+
+    .record-footer {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: auto;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-color);
+    }
+    .record-value { display: grid; gap: 0.12rem; }
+    .record-value strong { color: var(--text-main); font-size: 1.25rem; font-weight: 900; line-height: 1.15; }
+    html[data-theme="light"] .record-footer .status-tag.active { color: #176045; }
+    html[data-theme="light"] .record-footer .status-tag.inactive { color: #a12d35; }
+    html[data-theme="light"] .record-footer .status-tag.warning { color: #80531a; }
+    .record-card button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+    .record-empty {
+      padding: 1.4rem;
+      border: 1px dashed var(--border-color);
+      border-radius: 16px;
+      color: var(--text-muted);
+      text-align: center;
+      font-size: 0.88rem;
+    }
+    .record-pagination { margin-top: 0; }
+    .record-pagination:not(:has(a)) { display: none; }
+    body:has(.admin-record-detail[open]) { overflow: hidden; }
+    .admin-record-detail {
+      position: fixed;
+      inset: 0;
+      margin: auto;
+      width: min(51rem, calc(100% - 2rem));
+      max-height: 90dvh;
+      border: 1px solid var(--primary-soft-border);
+      border-radius: var(--radius-card);
+      background: var(--bg-card);
+      color: var(--text-main);
+      box-shadow: var(--shadow-luxury);
+      overflow: auto;
+    }
+    .admin-record-detail::backdrop { background: rgba(4, 4, 8, 0.76); backdrop-filter: blur(8px); }
+    .admin-record-detail[open] { animation: record-detail-in 0.25s var(--ease) both; }
+    @keyframes record-detail-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+    .admin-record-content { position: relative; padding: clamp(1.2rem, 3vw, 2.4rem); }
+    .admin-record-content h2 { margin: 0.25rem 2rem 1rem 0; line-height: 1.15; overflow-wrap: anywhere; }
+    .admin-record-content h3 { margin: 1.25rem 0 0.5rem; font-size: 1rem; }
+    .admin-record-facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+    .admin-record-lines, .batch-items { display: grid; gap: 0.5rem; list-style: none; }
+    .admin-record-lines li, .batch-items li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem 1rem;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: var(--bg-surface-hover);
+      overflow-wrap: anywhere;
+    }
+    .admin-record-actions { margin-top: 1.25rem; }
+    .batch-form-actions { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+    .batch-queue[hidden], #vendaVariacaoCampo[hidden] { display: none; }
+    .batch-queue {
+      padding: 1rem;
+      border: 1px solid var(--primary-soft-border);
+      border-radius: 16px;
+      background: var(--primary-soft);
+    }
+    .batch-queue-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+    .batch-count { color: var(--primary-hover); }
+    .batch-items { margin-top: 0.65rem; }
+    .batch-items .btn { padding: 0.45rem 0.65rem; font-size: 0.75rem; }
+
     .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
     .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
     .form-group.full { grid-column: span 2; }
@@ -1162,6 +1312,54 @@
     .dm-label { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 850; }
     .dm-value { font-size: 0.94rem; font-weight: 800; color: var(--text-main); }
     .dm-value.price { color: var(--success); }
+
+    body:has(#produtoModalOverlay.open) { overflow: hidden; }
+    .produto-detail-modal {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      max-width: 58rem;
+      max-height: 90dvh;
+      border-color: var(--primary-soft-border);
+    }
+    .produto-detail-media {
+      display: grid;
+      align-items: center;
+      background: var(--bg-card-2);
+    }
+    .produto-detail-media :is(.detail-modal-img, .detail-modal-img-empty) {
+      height: clamp(16rem, 37vw, 30rem);
+      border-radius: 0;
+    }
+    .produto-detail-media .detail-modal-img { object-fit: contain; }
+    .produto-detail-modal .detail-modal-body { padding: clamp(1.2rem, 3vw, 2.4rem); }
+    .produto-detail-modal h3 { overflow-wrap: anywhere; }
+    .produto-detail-variants-title { margin-top: 1.3rem; font-size: 0.92rem; }
+    .produto-detail-variants { display: grid; gap: 0.5rem; margin-top: 0.55rem; list-style: none; }
+    .produto-detail-variant {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.3rem 0.75rem;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: var(--bg-surface-hover);
+      overflow-wrap: anywhere;
+    }
+    .produto-detail-variant strong, .produto-detail-variant-empty { color: var(--text-muted); font-size: 0.8rem; }
+    .produto-card-detail-btn {
+      background: transparent;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+    }
+    .produto-card-detail-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+    @media (max-width: 680px) {
+      .produto-detail-modal { grid-template-columns: minmax(0, 1fr); }
+      .produto-detail-media :is(.detail-modal-img, .detail-modal-img-empty) { height: min(38dvh, 16rem); }
+    }
 
     .detail-close {
       position: absolute;

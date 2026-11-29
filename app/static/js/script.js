@@ -464,6 +464,7 @@
         } else if (valorAtualProdId && !aindaVisivel) {
           selProduto.value = '';
           if (buscaProduto) buscaProduto.value = '';
+          atualizarVariacoesVenda();
           atualizarResumoVenda();
         }
       }
@@ -488,7 +489,30 @@
       const match = opcoes.find(o => o.value === texto);
 
       hiddenId.value = match ? match.dataset.id : '';
+      atualizarVariacoesVenda();
       atualizarResumoVenda();
+    }
+
+    function produtoSelecionadoNaVenda() {
+      const id = document.getElementById('vendaProduto').value;
+      return produtos.find(p => String(p.id) === id);
+    }
+
+    function atualizarVariacoesVenda(variacaoId = document.getElementById('vendaVariacao').value) {
+      const campo = document.getElementById('vendaVariacaoCampo');
+      const seletor = document.getElementById('vendaVariacao');
+      const variacoes = produtoSelecionadoNaVenda()?.variacoes ?? [];
+      campo.hidden = !variacoes.length;
+      seletor.required = variacoes.length > 0;
+      seletor.replaceChildren(new Option('Selecione uma variação', ''), ...variacoes.map(v =>
+        new Option(`${v.nome_variacao} · ${v.estoque ?? 0} em estoque`, v.id)
+      ));
+      seletor.value = variacoes.some(v => String(v.id) === String(variacaoId)) ? String(variacaoId) : '';
+    }
+
+    function variacaoSelecionadaNaVenda(produto) {
+      const id = document.getElementById('vendaVariacao').value;
+      return produto?.variacoes.find(v => String(v.id) === id);
     }
 
     // ===== NOTIFICAÇÕES DINÂMICAS (sempre a partir dos dados reais) =====
@@ -706,7 +730,7 @@
 
       document.getElementById('produtoModalNome').textContent = item.nome;
       document.getElementById('produtoModalCategoria').textContent = nomeCategoriaPorId(item.categoria_id);
-      document.getElementById('produtoModalTamanho').textContent = item.tamanho || (item.variacoes && item.variacoes.length ? item.variacoes.map(v => v.nome_variacao || v.nome || v.name || '').join(', ') : '-');
+      document.getElementById('produtoModalTamanho').textContent = item.tamanho || '—';
       document.getElementById('produtoModalQtd').textContent = item.quantidade ?? item.estoque ?? 0;
       document.getElementById('produtoModalPreco').textContent = formatarMoeda(item.preco);
       const variacaoWrap = document.getElementById('produtoModalVariacoes');
@@ -716,12 +740,12 @@
           const nome = v.nome_variacao || v.nome || v.name || '';
           const estoque = v.estoque ?? v.quantidade ?? 0;
           return `
-          <div style="display:flex; justify-content:space-between; gap:12px; padding: 0.55rem 0.75rem; border:1px solid var(--border-color); border-radius:12px; background: var(--bg-surface-hover);">
+          <li class="produto-detail-variant">
             <span>${escapeHTML(nome)}</span>
-            <strong style="color: var(--primary);">${escapeHTML(estoque)} und.</strong>
-          </div>
+            <strong>${escapeHTML(estoque)} em estoque</strong>
+          </li>
         `;
-        }).join('') : '<div style="color: var(--text-muted);">Sem variações cadastradas.</div>';
+        }).join('') : '<li class="produto-detail-variant-empty">Sem variações cadastradas.</li>';
       }
       const overlay = document.getElementById('produtoModalOverlay');
       overlay.classList.add('open');
@@ -838,23 +862,23 @@
       const resposta = await apiFetch(API_URLS.upload, { method: 'POST', body: formData });
       if (!resposta.ok) throw new Error('Falha no upload da imagem');
       const dados = await resposta.json();
-      document.getElementById('prodImagemUrl').value = dados.url;
       return dados.url;
     }
 
     // ===== VARIAÇÕES DO PRODUTO (tamanho/cor/etc, cada uma com seu próprio estoque) =====
     let variacaoRowSeq = 0;
 
-    function adicionarVariacaoRow(nome = '', estoque = '') {
+    function adicionarVariacaoRow(nome = '', estoque = '', variacaoId = null) {
       const wrap = document.getElementById('variacoesList');
       if (!wrap) return;
       const rowId = 'variacaoRow' + (variacaoRowSeq++);
       const row = document.createElement('div');
       row.className = 'variacao-row';
       row.id = rowId;
+      if (variacaoId != null) row.dataset.variacaoId = variacaoId;
       wrap.querySelector('.variacoes-empty-hint')?.remove();
       row.innerHTML = `
-        <input type="text" class="form-control var-nome" placeholder="Ex: Tamanho M - Azul">
+        <input type="text" class="form-control var-nome" placeholder="Ex: Aro 18" maxlength="50" aria-label="Nome da variação">
         <input type="number" class="form-control var-estoque" placeholder="Estoque" min="0" step="1">
         <button type="button" class="action-btn danger" title="Remover variação" onclick="document.getElementById('${rowId}').remove()">
           <svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
@@ -868,6 +892,7 @@
     function coletarVariacoes() {
       return [...document.querySelectorAll('#variacoesList .variacao-row')]
         .map(row => ({
+          id: row.dataset.variacaoId ? Number(row.dataset.variacaoId) : null,
           nome_variacao: row.querySelector('.var-nome').value.trim(),
           // MEXI AQUI: nunca deixa estoque negativo entrar (Math.max com 0)
           estoque: Math.max(0, parseInt(row.querySelector('.var-estoque').value || '0', 10))
@@ -916,9 +941,11 @@
       if (element) element.classList.add('active');
 
       if (titulos[viewId]) {
-        document.getElementById('page-title').innerHTML = 'Gestão de <span>' + titulos[viewId][0] + '</span>';
-        document.getElementById('page-subtitle').innerText = titulos[viewId][1];
-        document.getElementById('quickActionLabel').innerText = titulos[viewId][2];
+        const [titulo, subtitulo, acao] = titulos[viewId];
+        const prefixo = viewId === 'venda' || viewId === 'armario' ? '' : 'Gestão de ';
+        document.getElementById('page-title').innerHTML = `${prefixo}<span>${titulo}</span>`;
+        document.getElementById('page-subtitle').innerText = subtitulo;
+        document.getElementById('quickActionLabel').innerText = acao;
       }
 
       // MEXI AQUI: ao trocar de módulo, o campo de busca reflete o termo
@@ -1286,7 +1313,7 @@
           if (fileNameLabel) fileNameLabel.innerText = 'Imagem atual mantida (opcional trocar)';
         }
         limparVariacoes();
-        (item.variacoes || []).forEach(v => adicionarVariacaoRow(v.nome_variacao || v.nome || v.name || '', v.estoque ?? v.quantidade ?? ''));
+        (item.variacoes || []).forEach(v => adicionarVariacaoRow(v.nome_variacao || v.nome || v.name || '', v.estoque ?? v.quantidade ?? '', v.id));
         document.getElementById('prodSubmitBtn').innerText = 'Salvar Alterações';
       } else if (tipo === 'assoc') {
         const item = associados.find(a => String(a.id) === String(id));
@@ -1324,8 +1351,9 @@
         const produtoEdit = produtos.find(p => String(p.id) === String(item.produto_id));
         const buscaProdutoEdit = document.getElementById('vendaProdutoBusca');
         if (buscaProdutoEdit) buscaProdutoEdit.value = produtoEdit ? `${produtoEdit.nome} (${formatarMoeda(produtoEdit.preco)})` : '';
+        atualizarVariacoesVenda(item.variacao_id);
 
-        document.getElementById('vendaQtd').value = item.quantidade ?? 1;
+        document.getElementById('vendaQtd').value = item.itens?.[0]?.quantidade ?? item.quantidade ?? 1;
         const selAssoc = document.getElementById('vendaAssociado');
         if (selAssoc) selAssoc.value = item.associado_id ?? '';
 
@@ -1404,19 +1432,32 @@
     }
 
     // RENDERS DAS TABELAS (agora todas passam pela busca do módulo antes de paginar)
+    function renderCardCategoria(item) {
+      const quantidade = produtos.filter(produto => String(produto.categoria_id) === String(item.id)).length;
+      return `
+        <li class="record-card">
+          <div class="record-head">
+            <span class="record-icon" aria-hidden="true">${notificacoesIcones.categoria}</span>
+            <div class="record-heading">
+              <span class="record-label">${escapeHTML(item.codigo || `Categoria #${item.id}`)}</span>
+              <h4><button type="button" class="record-detail-trigger" aria-haspopup="dialog"
+                onclick="abrirDetalheRegistro('categoria', ${Number(item.id)})">${escapeHTML(item.nome)}</button></h4>
+            </div>
+          </div>
+          ${item.descricao ? `<p class="record-description">${escapeHTML(item.descricao)}</p>` : ''}
+          <div class="record-footer">
+            <span class="record-label">${quantidade} ${quantidade === 1 ? 'produto' : 'produtos'} no catálogo</span>
+            ${renderAcoes('cat', item.id)}
+          </div>
+        </li>
+      `;
+    }
+
     function renderCategorias() {
-      const tbody = document.getElementById('tblCategorias');
+      const grid = document.getElementById('gridCategorias');
+      if (!grid) return;
       const lista = aplicarBusca('categoria', categorias);
-      const pagina = paginarLista(lista, 'categoria');
-      tbody.innerHTML = pagina.length ? pagina.map((item, i) => `
-        <tr style="--i:${i}">
-          <td><span class="pill-badge">${escapeHTML(item.codigo || item.id)}</span></td>
-          <td style="font-weight: 700;">${escapeHTML(item.nome)}</td>
-          <td>${escapeHTML(item.descricao) || '-'}</td>
-          <td><span class="status-tag active">Ativo</span></td>
-          <td>${renderAcoes('cat', item.id)}</td>
-        </tr>
-      `).join('') : emptyRow(5, 'Nenhuma categoria cadastrada.');
+      renderGradeRegistros(grid, paginarLista(lista, 'categoria'), renderCardCategoria, 'Nenhuma categoria encontrada.');
       renderPaginacaoControles('pagCategorias', 'categoria', lista.length);
     }
 
@@ -1497,7 +1538,7 @@
             <span class="produto-card-categoria">${escapeHTML(nomeCategoriaPorId(item.categoria_id))}</span>
           </div>
           <div class="produto-card-body">
-            <h4 class="produto-card-nome">${escapeHTML(item.nome)}</h4>
+            <h4 class="produto-card-nome"><button type="button" class="produto-card-detail-btn" aria-haspopup="dialog" onclick="event.stopPropagation(); abrirProdutoModal('${item.id}')">${escapeHTML(item.nome)}</button></h4>
             <div class="produto-card-price">${formatarMoeda(item.preco)}</div>
             <div class="produto-card-meta">
               <span class="pill-badge">${escapeHTML(item.quantidade ?? 0)} em estoque</span>
@@ -1598,20 +1639,43 @@
       return 'warning';
     }
 
+    function renderGradeRegistros(grid, lista, renderCard, mensagemVazia) {
+      grid.innerHTML = lista.length
+        ? lista.map(renderCard).join('')
+        : `<li class="record-empty">${escapeHTML(mensagemVazia)}</li>`;
+    }
+
+    function renderCardVitrine(item) {
+      const status = item.status || 'Disponível';
+      return `
+        <li class="record-card">
+          <div class="record-head">
+            <span class="record-icon" aria-hidden="true">${notificacoesIcones.armario}</span>
+            <div class="record-heading">
+              <div class="record-meta">
+                <span class="record-label">Vitrine</span>
+              </div>
+              <h4><button type="button" class="record-detail-trigger" aria-haspopup="dialog"
+                onclick="abrirDetalheRegistro('armario', ${Number(item.id)})">Nº ${escapeHTML(item.numero)}</button></h4>
+            </div>
+          </div>
+          <dl class="record-facts">
+            <div><dt>Localização</dt><dd>${escapeHTML(item.localizacao || 'Não informada')}</dd></div>
+            ${item.nome_completo && item.nome_completo !== '-' ? `<div><dt>Responsável</dt><dd>${escapeHTML(item.nome_completo)}</dd></div>` : ''}
+          </dl>
+          <div class="record-footer">
+            <span class="status-tag ${statusArmarioClasse(status)}">${escapeHTML(status)}</span>
+            ${renderAcoes('arm', item.id)}
+          </div>
+        </li>
+      `;
+    }
+
     function renderArmarios() {
-      const tbody = document.getElementById('tblArmarios');
-      if (!tbody) return;
+      const grid = document.getElementById('gridVitrines');
+      if (!grid) return;
       const lista = aplicarBusca('armario', armarios);
-      const pagina = paginarLista(lista, 'armario');
-      tbody.innerHTML = pagina.length ? pagina.map((item, i) => `
-        <tr style="--i:${i}">
-          <td><span class="pill-badge">${escapeHTML(item.numero)}</span></td>
-          <td>${escapeHTML(item.localizacao) || '-'}</td>
-          <td><span class="status-tag ${statusArmarioClasse(item.status)}">${escapeHTML(item.status || 'Disponível')}</span></td>
-          <td>${escapeHTML(item.nome_completo) || '-'}</td>
-          <td>${renderAcoes('arm', item.id)}</td>
-        </tr>
-      `).join('') : emptyRow(5, 'Nenhuma vitrine cadastrada.');
+      renderGradeRegistros(grid, paginarLista(lista, 'armario'), renderCardVitrine, 'Nenhuma vitrine encontrada.');
       renderPaginacaoControles('pagArmarios', 'armario', lista.length);
     }
 
@@ -1631,27 +1695,100 @@
       renderPaginacaoControles('pagUsuarios', 'usuario', lista.length);
     }
 
-    function renderVendas() {
-      const tbody = document.getElementById('tblVendas');
-      if (!tbody) return;
-      const lista = aplicarBusca('venda', vendas);
-      const pagina = paginarLista(lista, 'venda');
-      tbody.innerHTML = pagina.length ? pagina.map((item, i) => {
-        const nomeAssoc = nomeAssociadoPorId(item.associado_id);
-        return `
-        <tr style="--i:${i}">
-          <td>${escapeHTML(item.data_venda) || '-'}</td>
-          <td style="font-weight: 700;">${escapeHTML(item.comprador || item.cliente) || '-'}</td>
-          <td>${escapeHTML(item.produto_nome) || '-'}</td>
-          <td><span class="pill-badge">${escapeHTML(item.quantidade ?? 0)}</span></td>
-          <td>${nomeAssoc ? `<span class="status-tag active">${escapeHTML(nomeAssoc)} · -10%</span>` : '-'}</td>
-          <td style="font-weight: 700; color: var(--success);">${formatarMoeda(item.preco_total ?? item.total ?? 0)}</td>
-          <td>${escapeHTML(item.forma_pagamento) || '-'}</td>
-          <td>${renderAcoesVenda(item.id)}</td>
-        </tr>
+    function renderCardVenda(item) {
+      const produto = produtos.find(p => String(p.id) === String(item.produto_id));
+      const foto = produto?.imagem_url;
+      const nomeAssoc = nomeAssociadoPorId(item.associado_id);
+      const total = item.preco_total ?? item.valor_total ?? item.total ?? 0;
+      const outrosItens = (item.itens?.length ?? 0) - 1;
+      const dataVenda = item.data_venda?.includes('T') ? formatarDataHoraComprovante(item) : item.data_venda;
+      return `
+        <li class="record-card">
+          <div class="record-head">
+            <span class="record-icon" aria-hidden="true">${foto?.startsWith('/static/uploads/')
+              ? `<img src="${escapeHTML(foto)}" alt="" loading="lazy" decoding="async">`
+              : notificacoesIcones.venda}</span>
+            <div class="record-heading">
+              <div class="record-meta">
+                <span class="record-label">Venda #${escapeHTML(item.id)}</span>
+              </div>
+              <h4><button type="button" class="record-detail-trigger" aria-haspopup="dialog"
+                onclick="abrirDetalheRegistro('venda', ${Number(item.id)})">${escapeHTML(item.produto_nome || 'Produto não informado')}</button></h4>
+              ${outrosItens > 0 ? `<span class="record-label">+ ${outrosItens} ${outrosItens === 1 ? 'item' : 'itens'}</span>` : ''}
+            </div>
+          </div>
+          <dl class="record-facts sale-facts">
+            <div><dt>Cliente</dt><dd>${escapeHTML(item.comprador || item.cliente || 'Não informado')}</dd></div>
+            <div><dt>Data e hora</dt><dd>${escapeHTML(dataVenda || 'Não informada')}</dd></div>
+            <div><dt>Pagamento</dt><dd>${escapeHTML(item.forma_pagamento || 'Não informado')}</dd></div>
+            <div><dt>Quantidade</dt><dd>${escapeHTML(item.quantidade ?? 0)}</dd></div>
+            ${nomeAssoc ? `<div><dt>Associado</dt><dd>${escapeHTML(nomeAssoc)}${item.desconto_percentual ? ` · ${escapeHTML(item.desconto_percentual)}% de desconto` : ''}</dd></div>` : ''}
+          </dl>
+          <div class="record-footer">
+            <div class="record-value"><span class="record-label">Total da venda</span><strong>${formatarMoeda(total)}</strong></div>
+            ${renderAcoesVenda(item.id)}
+          </div>
+        </li>
       `;
-      }).join('') : emptyRow(8, 'Nenhuma venda registrada.');
+    }
+
+    function renderVendas() {
+      const grid = document.getElementById('gridVendas');
+      if (!grid) return;
+      const lista = aplicarBusca('venda', vendas);
+      renderGradeRegistros(grid, paginarLista(lista, 'venda'), renderCardVenda, 'Nenhuma venda encontrada.');
       renderPaginacaoControles('pagVendas', 'venda', lista.length);
+    }
+
+    function abrirDetalheRegistro(modulo, id) {
+      const item = listaBaseDoModulo(modulo).find(registro => String(registro.id) === String(id));
+      if (!item) return;
+      const conteudo = document.getElementById('adminRecordContent');
+      const modal = document.getElementById('adminRecordDetail');
+      let titulo, rotulo, campos, extras = '', acoes;
+      if (modulo === 'venda') {
+        rotulo = `Venda #${item.id}`;
+        titulo = item.comprador || item.cliente || 'Cliente não informado';
+        campos = [
+          ['Total', formatarMoeda(item.preco_total ?? item.valor_total)],
+          ['Data', item.data_venda ? formatarDataHoraComprovante(item) : 'Não informada'],
+          ['Status', item.status || 'Concluída']
+        ];
+        const itensVenda = item.itens?.length ? item.itens : [{ produto_nome: item.produto_nome, quantidade: item.quantidade }];
+        const produtosHTML = itensVenda.map(produto =>
+          `<li><span>${escapeHTML(produto.produto_nome)}${produto.variacao_nome ? ` · ${escapeHTML(produto.variacao_nome)}` : ''}</span><strong>${escapeHTML(produto.quantidade)} un.</strong></li>`
+        ).join('');
+        const pagamentosHTML = formasPagamentoDaVenda(item).map(pagamento =>
+          `<li><span>${escapeHTML(pagamento.forma_pagamento)}</span><strong>${formatarMoeda(pagamento.valor)}</strong></li>`
+        ).join('');
+        extras = `
+          <h3>Itens da venda</h3><ul class="admin-record-lines">${produtosHTML}</ul>
+          <h3>Pagamentos</h3><ul class="admin-record-lines">${pagamentosHTML || '<li>Sem cobrança</li>'}</ul>`;
+        acoes = `<button type="button" class="btn btn-primary" onclick="this.closest('dialog').close(); editarItem('vnd', ${id})">Editar venda</button>
+          <button type="button" class="btn btn-outline" onclick="this.closest('dialog').close(); abrirComprovanteModal(${id})">Ver comprovante</button>`;
+      } else if (modulo === 'categoria') {
+        rotulo = 'Categoria';
+        titulo = item.nome;
+        campos = [
+          ['Código interno', item.codigo || '—'],
+          ['Produtos', produtos.filter(produto => String(produto.categoria_id) === String(id)).length],
+          ['Descrição', item.descricao || '—']
+        ];
+        acoes = `<button type="button" class="btn btn-primary" onclick="this.closest('dialog').close(); editarItem('cat', ${id})">Editar categoria</button>`;
+      } else {
+        rotulo = 'Vitrine';
+        titulo = `Vitrine nº ${item.numero}`;
+        campos = [['Localização', item.localizacao || '—'], ['Status', item.status || 'Disponível'], ['Responsável', item.nome_completo || '—']];
+        acoes = `<button type="button" class="btn btn-primary" onclick="this.closest('dialog').close(); editarItem('arm', ${id})">Editar vitrine</button>`;
+      }
+      conteudo.innerHTML = `
+        <span class="record-label">${escapeHTML(rotulo)}</span>
+        <h2 id="adminRecordName">${escapeHTML(titulo)}</h2>
+        <dl class="record-facts admin-record-facts">${campos.map(([label, valor]) =>
+          `<div><dt>${escapeHTML(label)}</dt><dd>${escapeHTML(valor)}</dd></div>`).join('')}</dl>
+        ${extras}
+        <div class="batch-form-actions admin-record-actions">${acoes}</div>`;
+      modal.showModal();
     }
 
     Object.assign(renderizadoresPorModulo, {
@@ -1979,6 +2116,7 @@
         <select class="form-control pgto-forma" onchange="atualizarRestantePagamento()">
           <option value="PIX">PIX</option>
           <option value="Cartão de Crédito">Cartão de Crédito</option>
+          <option value="Cartão de Débito">Cartão de Débito</option>
           <option value="Dinheiro">Dinheiro</option>
         </select>
         <input type="number" class="form-control pgto-valor" step="0.01" min="0" placeholder="Valor (R$)" oninput="atualizarRestantePagamento()">
@@ -1986,7 +2124,11 @@
           <svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
         </button>
       `;
-      row.querySelector('.pgto-forma').value = forma;
+      const campoForma = row.querySelector('.pgto-forma');
+      if (forma && !Array.from(campoForma.options).some(option => option.value === forma)) {
+        campoForma.add(new Option(forma, forma));
+      }
+      campoForma.value = forma;
       if (valor !== null && valor !== undefined && valor !== '') {
         row.querySelector('.pgto-valor').value = Number(valor).toFixed(2);
       }
@@ -2024,15 +2166,30 @@
         .filter(p => p.valor > 0);
     }
 
-    function calcularTotalVendaAtual() {
-      const produtoId = document.getElementById('vendaProduto').value;
+    function vendaEmEdicao() {
+      const id = document.getElementById('vendaId').value;
+      return id ? vendas.find(venda => String(venda.id) === id) : null;
+    }
+
+    function subtotalVendaEmCentavos() {
       const qtd = parseInt(document.getElementById('vendaQtd').value || '0', 10);
-      const associadoId = document.getElementById('vendaAssociado').value;
-      const produto = produtos.find(p => String(p.id) === String(produtoId));
+      const produto = produtoSelecionadoNaVenda();
       if (!produto || !qtd) return 0;
-      const subtotal = Number(produto.preco) * qtd;
-      const desconto = associadoId ? subtotal * 0.10 : 0;
-      return Math.round((subtotal - desconto) * 100) / 100;
+      const variacao = variacaoSelecionadaNaVenda(produto);
+      const itens = vendaEmEdicao()?.itens ?? [];
+      const salvo = itens.find(item => String(item.produto_id) === String(produto.id)
+        && String(item.variacao_id ?? '') === String(variacao?.id ?? ''));
+      const precoCentavos = salvo
+        ? Math.round(Number(salvo.preco_unitario) * 100)
+        : Math.round(Number(produto.preco) * 100) + Math.round(Number(variacao?.preco_adicional ?? 0) * 100);
+      return precoCentavos * qtd + itens.slice(1).reduce(
+        (soma, item) => soma + Math.round(Number(item.preco_unitario) * 100) * item.quantidade, 0
+      );
+    }
+
+    function calcularTotalVendaAtual() {
+      const subtotal = subtotalVendaEmCentavos();
+      return (document.getElementById('vendaAssociado').value ? Math.round(subtotal * 9 / 10) : subtotal) / 100;
     }
 
     // Recalcula quanto falta (ou sobra) pra bater com o total da venda.
@@ -2075,27 +2232,30 @@
 
     // ===== RESUMO DE VALORES DA VENDA (subtotal / desconto associado 10% / total) =====
     function atualizarResumoVenda() {
-      const produtoId = document.getElementById('vendaProduto').value;
       const qtd = parseInt(document.getElementById('vendaQtd').value || '0', 10);
       const associadoId = document.getElementById('vendaAssociado').value;
       const resumoWrap = document.getElementById('vendaResumoWrap');
 
-      const produto = produtos.find(p => String(p.id) === String(produtoId));
+      const produto = produtoSelecionadoNaVenda();
       if (!produto || !qtd) {
         resumoWrap.style.display = 'none';
         atualizarRestantePagamento();
         return;
       }
 
-      const subtotal = Number(produto.preco) * qtd;
+      const subtotal = subtotalVendaEmCentavos() / 100;
       const temDesconto = !!associadoId;
-      const desconto = temDesconto ? subtotal * 0.10 : 0;
-      const total = subtotal - desconto;
+      const total = calcularTotalVendaAtual();
+      const desconto = subtotal - total;
 
       document.getElementById('vendaResumoSubtotal').innerText = formatarMoeda(subtotal);
       document.getElementById('vendaResumoDesconto').innerText = '- ' + formatarMoeda(desconto);
       document.getElementById('vendaResumoDescontoWrap').classList.toggle('show', temDesconto);
       document.getElementById('vendaResumoTotal').innerText = formatarMoeda(total);
+      const outrosItens = Math.max(0, (vendaEmEdicao()?.itens?.length ?? 0) - 1);
+      document.getElementById('vendaResumoItensAdicionais').hidden = !outrosItens;
+      document.getElementById('vendaResumoItensAdicionais').textContent =
+        `O total inclui ${outrosItens} ${outrosItens === 1 ? 'outro item' : 'outros itens'} já registrados.`;
       resumoWrap.style.display = 'block';
 
       atualizarRestantePagamento();
@@ -2260,10 +2420,14 @@
 
         if (resposta.ok) {
           formEvent.target.reset();
-          limparImagemProduto();
-          limparVariacoes();
           const submitBtn = document.getElementById('prodSubmitBtn');
-          if (submitBtn) submitBtn.innerText = '+ Cadastrar Produto';
+          if (endpointKey === 'produto') {
+            limparImagemProduto();
+            limparVariacoes();
+            submitBtn.innerText = '+ Cadastrar Produto';
+            document.getElementById('prodId').value = '';
+          }
+          if (endpointKey === 'categoria') document.getElementById('catId').value = '';
           const assocBtn = document.getElementById('assocSubmitBtn');
           if (assocBtn) assocBtn.innerText = '+ Cadastrar Associado';
           if (endpointKey === 'armario') {
@@ -2280,6 +2444,9 @@
           // uma única linha em PIX e já foca o campo Cliente, pra registrar
           // a próxima venda sem precisar tocar no mouse.
           if (endpointKey === 'venda') {
+            document.getElementById('vendaId').value = '';
+            document.getElementById('vendaProduto').value = '';
+            atualizarVariacoesVenda();
             limparPagamentoRows('PIX', null);
             const campoCliente = document.getElementById('vendaCliente');
             if (campoCliente) campoCliente.focus();
@@ -2311,6 +2478,91 @@
       }
     }
 
+    const lotesCadastro = Object.fromEntries(['venda', 'produto', 'categoria', 'armario'].map(
+      modulo => [modulo, { itens: [], salvando: false }]
+    ));
+
+    function renderizarLote(modulo) {
+      const lote = lotesCadastro[modulo];
+      const painel = document.getElementById(`lote-${modulo}`);
+      painel.hidden = !lote.itens.length;
+      painel.querySelector('.batch-count').textContent = lote.itens.length;
+      painel.querySelector('.batch-save').disabled = lote.salvando;
+      painel.querySelector('.batch-save').textContent = lote.salvando ? 'Salvando…' : 'Salvar lote';
+      painel.querySelector('.batch-items').innerHTML = lote.itens.map((item, index) => `
+        <li>
+          <span>${escapeHTML(item.titulo)}</span>
+          <button type="button" class="btn btn-outline" onclick="removerDoLote('${modulo}', ${index})"
+            ${lote.salvando ? 'disabled' : ''}>Remover</button>
+        </li>`).join('');
+    }
+
+    function prepararLote(event, modulo, id, payload, titulo, foto = null) {
+      if (event.submitter?.value !== 'lote') return false;
+      const lote = lotesCadastro[modulo];
+      if (id || lote.salvando) {
+        mostrarToast(id ? 'O lote é para novos registros. Salve a edição antes de continuar.' : 'Aguarde a gravação do lote.', 'warning');
+        return true;
+      }
+      lote.itens.push({ payload, titulo, foto });
+      event.target.reset();
+      if (modulo === 'produto') {
+        limparImagemProduto();
+        limparVariacoes();
+      } else if (modulo === 'venda') {
+        document.getElementById('vendaProduto').value = '';
+        atualizarVariacoesVenda();
+        limparPagamentoRows();
+        atualizarResumoVenda();
+      } else if (modulo === 'armario') {
+        toggleArmarioNomeField();
+      }
+      renderizarLote(modulo);
+      event.target.querySelector('input:not([type="hidden"]), select')?.focus();
+      return true;
+    }
+
+    function removerDoLote(modulo, index) {
+      const lote = lotesCadastro[modulo];
+      if (lote.salvando) return;
+      lote.itens.splice(index, 1);
+      renderizarLote(modulo);
+    }
+
+    async function salvarLote(modulo) {
+      const lote = lotesCadastro[modulo];
+      if (!lote.itens.length || lote.salvando) return;
+      lote.salvando = true;
+      renderizarLote(modulo);
+      try {
+        for (const item of lote.itens) {
+          if (item.foto) {
+            item.payload.imagem_url = await enviarImagemProduto(item.foto);
+            item.foto = null;
+          }
+        }
+        const resposta = await apiFetch(`${API_URLS[modulo]}/lote`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(lote.itens.map(item => item.payload))
+        });
+        if (!resposta.ok) {
+          const erro = await resposta.json().catch(() => ({}));
+          const detalhe = Array.isArray(erro.detail) ? erro.detail[0]?.msg : erro.detail;
+          throw new Error(detalhe || 'Não foi possível gravar o lote.');
+        }
+        const quantidade = lote.itens.length;
+        lote.itens = [];
+        await carregarDadosDoBanco();
+        mostrarToast(quantidade === 1 ? '1 registro salvo.' : `${quantidade} registros salvos.`, 'success');
+      } catch (erro) {
+        mostrarToast(erro.message || 'Não foi possível gravar o lote.', 'error');
+      } finally {
+        lote.salvando = false;
+        renderizarLote(modulo);
+      }
+    }
+
     function addCategoria(e) {
       e.preventDefault();
       const id = document.getElementById('catId').value;
@@ -2320,8 +2572,8 @@
         descricao: document.getElementById('catDesc').value || ''
       };
       const endpoint = id ? `${API_URLS.categoria}/${id}` : API_URLS.categoria;
+      if (prepararLote(e, 'categoria', id, payload, payload.nome)) return;
       salvarNoBanco(endpoint, payload, e, id ? 'PUT' : 'POST', 'categoria');
-      document.getElementById('catId').value = '';
     }
 
     function addFornecedor(e) {
@@ -2372,11 +2624,14 @@
         variacoes: coletarVariacoes(),
         disponivel: 1
       };
+      if (prepararLote(e, 'produto', id, payload, payload.nome, imagemProdutoPendente)) return;
       if (imagemProdutoPendente) {
         submitBtn.disabled = true;
         submitBtn.innerText = 'Enviando imagem...';
         try {
           payload.imagem_url = await enviarImagemProduto(imagemProdutoPendente);
+          document.getElementById('prodImagemUrl').value = payload.imagem_url;
+          imagemProdutoPendente = null;
         } catch (erro) {
           console.error('Erro no upload da imagem:', erro);
           mostrarToast('Não foi possível enviar a imagem do produto.', 'error');
@@ -2388,8 +2643,12 @@
         submitBtn.innerText = id ? 'Salvar Alterações' : '+ Cadastrar Produto';
       }
       const endpoint = id ? `${API_URLS.produto}/${id}` : API_URLS.produto;
-      salvarNoBanco(endpoint, payload, e, id ? 'PUT' : 'POST', 'produto');
-      document.getElementById('prodId').value = '';
+      submitBtn.disabled = true;
+      try {
+        await salvarNoBanco(endpoint, payload, e, id ? 'PUT' : 'POST', 'produto');
+      } finally {
+        submitBtn.disabled = false;
+      }
     }
 
     function addAssociado(e) {
@@ -2417,6 +2676,7 @@
         nome_completo: document.getElementById('armNomeCompleto').value || null
       };
       const endpoint = id ? `${API_URLS.armario}/${id}` : API_URLS.armario;
+      if (prepararLote(e, 'armario', id, payload, `Vitrine nº ${payload.numero}`)) return;
       return salvarNoBanco(endpoint, payload, e, id ? 'PUT' : 'POST', 'armario');
     }
 
@@ -2454,19 +2714,22 @@
       const associadoIdRaw = document.getElementById('vendaAssociado').value;
       const associadoId = associadoIdRaw ? parseInt(associadoIdRaw) : null;
 
-      const produto = produtos.find(p => String(p.id) === String(produtoId));
-      const subtotal = produto ? Number(produto.preco) * qtd : 0;
-      const percentualDesconto = associadoId ? 10 : 0;
-      const desconto = subtotal * (percentualDesconto / 100);
-      const total = Math.round((subtotal - desconto) * 100) / 100;
+      const produto = produtoSelecionadoNaVenda();
+      const variacao = variacaoSelecionadaNaVenda(produto);
+      if (produto?.variacoes.length && !variacao) {
+        mostrarToast('Selecione a variação da joia.', 'error');
+        document.getElementById('vendaVariacao').focus();
+        return;
+      }
+      const total = calcularTotalVendaAtual();
 
       const pagamentos = coletarPagamentos();
-      if (!pagamentos.length) {
+      if (total > 0 && !pagamentos.length) {
         mostrarToast('Informe ao menos uma forma de pagamento com valor.', 'error');
         return;
       }
       const somaPagamentos = Math.round(pagamentos.reduce((acc, p) => acc + p.valor, 0) * 100) / 100;
-      if (Math.abs(somaPagamentos - total) > 0.02) {
+      if (somaPagamentos !== total) {
         mostrarToast(
           `A soma dos pagamentos (${formatarMoeda(somaPagamentos)}) não bate com o total da venda (${formatarMoeda(total)}).`,
           'error'
@@ -2477,16 +2740,20 @@
       const payload = {
         cliente: document.getElementById('vendaCliente').value,
         produto_id: parseInt(produtoId),
+        variacao_id: variacao?.id ?? null,
         quantidade: qtd,
         forma_pagamento: pagamentos.map(p => p.forma_pagamento).join(' + '),
         pagamentos,
         associado_id: associadoId,
-        desconto_percentual: percentualDesconto,
         preco_total: total
       };
+      const outrosItens = vendaEmEdicao()?.itens?.slice(1) ?? [];
+      if (outrosItens.length) {
+        payload.itens = [{ produto_id: payload.produto_id, variacao_id: payload.variacao_id, quantidade: qtd }, ...outrosItens];
+      }
+      if (prepararLote(e, 'venda', id, payload, `${payload.cliente} · ${produto.nome} · ${formatarMoeda(total)}`)) return;
       const endpoint = id ? `${API_URLS.venda}/${id}` : API_URLS.venda;
       salvarNoBanco(endpoint, payload, e, id ? 'PUT' : 'POST', 'venda');
-      document.getElementById('vendaId').value = '';
     }
 
   function logout() {

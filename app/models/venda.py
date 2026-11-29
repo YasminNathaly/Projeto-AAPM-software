@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, Float, String, DateTime, ForeignKey
+from sqlalchemy import Boolean, Column, Integer, Float, String, DateTime, ForeignKey, JSON, false
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.database import Base
@@ -14,6 +14,8 @@ class Venda(Base):
     produto_id = Column(Integer, ForeignKey("produtos.id"), nullable=True)
     quantidade = Column(Integer, nullable=True, default=1)
     forma_pagamento = Column(String(30), nullable=True, default="PIX")
+    pagamentos = Column(JSON, nullable=True)
+    estoque_baixado = Column(Boolean, nullable=False, server_default=false())
     
     # --- NOVOS CAMPOS PARA DESCONTO ---
     desconto_percentual = Column(Float, nullable=True, default=0.0)

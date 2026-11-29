@@ -1,6 +1,10 @@
+from datetime import datetime, timezone
+from decimal import Decimal, ROUND_HALF_UP
+
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.models.associado import Associado
 from app.models.produto import Produto
 from app.models.variacao import VariacaoProduto
 from app.models.venda import ItemVenda, Venda
@@ -9,7 +13,9 @@ from app.models.venda import ItemVenda, Venda
 def _formatar_data_venda(valor):
     if valor is None:
         return None
-    if hasattr(valor, "isoformat"):
+    if isinstance(valor, datetime):
+        if valor.tzinfo is None:
+            valor = valor.replace(tzinfo=timezone.utc)
         return valor.isoformat()
     return str(valor)
 
@@ -59,165 +65,148 @@ def _normalizar_itens(dados):
     }]
 
 
-def listar_vendas(db: Session):
-    vendas = db.query(Venda).order_by(Venda.id.desc()).all()
-    resposta = []
-    for venda in vendas:
-        itens = []
-        for item in getattr(venda, "itens", []) or []:
-            nome_produto = "Produto indisponível"
-            produto = db.query(Produto).filter(Produto.id == item.produto_id).first()
-            if produto:
-                nome_produto = produto.nome
-
-            nome_variacao = ""
-            if getattr(item, "variacao_id", None):
-                variacao = db.query(VariacaoProduto).filter(VariacaoProduto.id == item.variacao_id).first()
-                if variacao:
-                    nome_variacao = variacao.nome_variacao
-
-            itens.append(
-                {
-                    "id": item.id,
-                    "produto_id": item.produto_id,
-                    "variacao_id": item.variacao_id,
-                    "variacao_nome": nome_variacao,
-                    "produto_nome": nome_produto,
-                    "quantidade": item.quantidade,
-                    "preco_unitario": item.preco_unitario,
-                }
-            )
-
-        cliente_nome = getattr(venda, "cliente", None) or getattr(venda, "comprador", None) or "Cliente Não Informado"
-        resposta.append(
-            {
-                "id": venda.id,
-                "cliente": cliente_nome,
-                "comprador": cliente_nome,
-                "produto_id": getattr(venda, "produto_id", None),
-                "produto_nome": itens[0]["produto_nome"] if itens else "Produto não informado",
-                "quantidade": getattr(venda, "quantidade", itens[0]["quantidade"] if itens else 1),
-                "valor_total": getattr(venda, "valor_total", getattr(venda, "preco_total", 0.0)),
-                "preco_total": getattr(venda, "preco_total", getattr(venda, "valor_total", 0.0)),
-                "status": getattr(venda, "status", "Concluída"),
-                "forma_pagamento": getattr(venda, "forma_pagamento", "PIX"),
-                "data_venda": _formatar_data_venda(getattr(venda, "data_venda", None)),
-                "itens": itens,
-            }
-        )
-    return resposta
-
-
-def registrar_venda(db: Session, dados):
-    payload = dados.model_dump() if hasattr(dados, "model_dump") else dict(dados)
-    cliente = _normalizar_cliente(payload)
-    itens = _normalizar_itens(payload)
-
-    produto_id = None
-    quantidade = 1
-    preco_total = payload.get("preco_total") or payload.get("valor_total") or 0.0
-    forma_pagamento = payload.get("forma_pagamento") or "PIX"
-
-    if itens and isinstance(itens, list):
-        primeiro_item = itens[0]
-        produto_id = primeiro_item.get("produto_id")
-        quantidade = primeiro_item.get("quantidade") or 1
-        variacao_id = primeiro_item.get("variacao_id")
-
-        if variacao_id:
-            variacao = db.query(VariacaoProduto).filter(VariacaoProduto.id == variacao_id).first()
-            if not variacao:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail=f"Variação {variacao_id} não encontrada",
-                )
-            if variacao.estoque < quantidade:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=f"Estoque insuficiente para a variação '{variacao.nome_variacao}'.",
-                )
-            if not primeiro_item.get("preco_unitario"):
-                produto = db.query(Produto).filter(Produto.id == produto_id).first() if produto_id else None
-                valor_base = float(produto.preco or 0.0) if produto else 0.0
-                primeiro_item["preco_unitario"] = float((variacao.preco_adicional or 0.0) + valor_base)
-
-        if not primeiro_item.get("preco_unitario") and produto_id is not None:
-            produto = db.query(Produto).filter(Produto.id == produto_id).first()
-            if produto:
-                primeiro_item["preco_unitario"] = float(produto.preco or 0.0)
-
-    if produto_id is not None:
-        produto = db.query(Produto).filter(Produto.id == produto_id).first()
-        if not produto:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Produto {produto_id} não encontrado",
-            )
-
-        if not preco_total or float(preco_total) <= 0:
-            preco_total = float(produto.preco) * int(quantidade)
-
-    nova_venda = Venda(
-        cliente=cliente,
-        comprador=cliente,
-        produto_id=produto_id,
-        quantidade=quantidade,
-        valor_total=float(preco_total or 0.0),
-        preco_total=float(preco_total or 0.0),
-        forma_pagamento=forma_pagamento,
-        status=payload.get("status") or "Concluída",
-    )
-
-    db.add(nova_venda)
-    db.commit()
-    db.refresh(nova_venda)
-
-    if itens and isinstance(itens, list):
-        for item in itens:
-            item_produto_id = item.get("produto_id")
-            item_variacao_id = item.get("variacao_id")
-            if item_produto_id is None:
-                continue
-
-            produto = db.query(Produto).filter(Produto.id == item_produto_id).first()
-            if not produto:
-                db.rollback()
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail=f"Produto {item_produto_id} não encontrado",
-                )
-
-            if item_variacao_id:
-                variacao = db.query(VariacaoProduto).filter(VariacaoProduto.id == item_variacao_id).first()
-                if not variacao:
-                    db.rollback()
-                    raise HTTPException(
-                        status_code=status.HTTP_404_NOT_FOUND,
-                        detail=f"Variação {item_variacao_id} não encontrada",
-                    )
-                if variacao.estoque < (item.get("quantidade") or 1):
-                    db.rollback()
-                    raise HTTPException(
-                        status_code=status.HTTP_400_BAD_REQUEST,
-                        detail=f"Estoque insuficiente para a variação '{variacao.nome_variacao}'.",
-                    )
-                variacao.estoque = variacao.estoque - (item.get("quantidade") or 1)
-
-            novo_item = ItemVenda(
-                venda_id=nova_venda.id,
-                produto_id=item_produto_id,
-                variacao_id=item_variacao_id,
-                quantidade=item.get("quantidade") or 1,
-                preco_unitario=float(item.get("preco_unitario") or produto.preco or 0.0),
-            )
-            db.add(novo_item)
-
-    db.commit()
-    db.refresh(nova_venda)
+def serializar_venda(venda: Venda):
+    itens = [{
+        "id": item.id,
+        "produto_id": item.produto_id,
+        "variacao_id": item.variacao_id,
+        "variacao_nome": item.variacao.nome_variacao if item.variacao else "",
+        "produto_nome": item.produto.nome if item.produto else "Produto indisponível",
+        "quantidade": item.quantidade,
+        "preco_unitario": item.preco_unitario,
+    } for item in venda.itens]
+    total = venda.preco_total if venda.preco_total is not None else venda.valor_total
+    pagamentos = venda.pagamentos
+    if pagamentos is None:
+        pagamentos = ([{"forma_pagamento": venda.forma_pagamento, "valor": total}]
+                      if venda.forma_pagamento and total else [])
+    cliente = venda.cliente or venda.comprador or "Cliente não informado"
     return {
-        "status": "sucesso",
-        "mensagem": "Venda gravada!",
-        "id": nova_venda.id,
+        "id": venda.id,
         "cliente": cliente,
         "comprador": cliente,
+        "produto_id": venda.produto_id,
+        "produto_nome": itens[0]["produto_nome"] if itens else "Produto não informado",
+        "variacao_id": itens[0]["variacao_id"] if itens else None,
+        "quantidade": venda.quantidade or sum(item["quantidade"] for item in itens),
+        "valor_total": venda.valor_total,
+        "preco_total": total,
+        "status": venda.status or "Concluída",
+        "forma_pagamento": venda.forma_pagamento or "PIX",
+        "pagamentos": pagamentos,
+        "associado_id": venda.associado_id,
+        "desconto_percentual": venda.desconto_percentual or 0,
+        "data_venda": _formatar_data_venda(venda.data_venda),
+        "itens": itens,
     }
+
+
+def listar_vendas(db: Session):
+    return [serializar_venda(venda) for venda in db.query(Venda).order_by(Venda.id.desc()).all()]
+
+
+def _centavos(valor):
+    return int((Decimal(str(valor)) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+
+def _ajustar_estoque(produto: Produto, variacao: VariacaoProduto | None, quantidade: int):
+    estoque = produto.estoque if produto.estoque is not None else produto.quantidade or 0
+    if estoque + quantidade < 0:
+        raise HTTPException(status_code=409, detail=f"Estoque insuficiente para {produto.nome}.")
+    if variacao is not None:
+        saldo_variacao = (variacao.estoque or 0) + quantidade
+        if saldo_variacao < 0:
+            raise HTTPException(status_code=409, detail=f"Estoque insuficiente para {variacao.nome_variacao}.")
+        variacao.estoque = saldo_variacao
+    produto.estoque = estoque + quantidade
+    produto.quantidade = produto.estoque
+
+
+def _repor_estoque(venda: Venda):
+    if venda.estoque_baixado:
+        for item in venda.itens:
+            if item.produto:
+                _ajustar_estoque(item.produto, item.variacao, item.quantidade)
+
+
+def registrar_venda(db: Session, dados, venda: Venda | None = None):
+    payload = dados.model_dump() if hasattr(dados, "model_dump") else dict(dados)
+    precos_anteriores = {}
+    itens_anteriores = {}
+    if venda is not None:
+        itens_anteriores = {item.id: item for item in venda.itens}
+        for item in venda.itens:
+            precos_anteriores.setdefault((item.produto_id, item.variacao_id), _centavos(item.preco_unitario))
+        _repor_estoque(venda)
+    else:
+        venda = Venda()
+
+    itens = []
+    subtotal = 0
+    pagamentos = payload.get("pagamentos")
+    for item in _normalizar_itens(payload):
+        produto = db.get(Produto, item["produto_id"])
+        if not produto or produto.arquivado:
+            raise HTTPException(status_code=404, detail="Produto não encontrado no catálogo.")
+
+        variacao_id = item.get("variacao_id")
+        variacao = db.get(VariacaoProduto, variacao_id) if variacao_id else None
+        if variacao_id and (variacao is None or variacao.produto_id != produto.id):
+            raise HTTPException(status_code=422, detail=f"Variação inválida para {produto.nome}.")
+        if not variacao and produto.variacoes:
+            raise HTTPException(status_code=422, detail=f"Selecione uma variação de {produto.nome}.")
+
+        quantidade = item["quantidade"]
+        preco = _centavos(produto.preco) + (_centavos(variacao.preco_adicional or 0) if variacao else 0)
+        preco = precos_anteriores.get((produto.id, variacao_id), preco)
+        item_anterior = itens_anteriores.get(item.get("id"))
+        if item_anterior and (item_anterior.produto_id, item_anterior.variacao_id) == (produto.id, variacao_id):
+            preco = _centavos(item_anterior.preco_unitario)
+        if pagamentos is None and item.get("preco_unitario"):
+            preco = _centavos(item["preco_unitario"])
+        _ajustar_estoque(produto, variacao, -quantidade)
+        subtotal += preco * quantidade
+        itens.append(ItemVenda(produto=produto, variacao=variacao, quantidade=quantidade, preco_unitario=preco / 100))
+
+    associado_id = payload.get("associado_id")
+    if associado_id and db.get(Associado, associado_id) is None:
+        raise HTTPException(status_code=422, detail="Associado não encontrado.")
+    total = int((Decimal(subtotal) * Decimal("0.9")).quantize(Decimal("1"), rounding=ROUND_HALF_UP)) if associado_id else subtotal
+    desconto = subtotal - total
+    if pagamentos is not None:
+        if sum(_centavos(pagamento["valor"]) for pagamento in pagamentos) != total:
+            raise HTTPException(status_code=422, detail=f"Os pagamentos devem somar R$ {total / 100:.2f}.")
+        forma_pagamento = " + ".join(p["forma_pagamento"] for p in pagamentos) or payload.get("forma_pagamento") or "PIX"
+    else:
+        total_informado = payload.get("preco_total") or payload.get("valor_total")
+        if total_informado:
+            total = _centavos(total_informado)
+        forma_pagamento = payload.get("forma_pagamento") or "PIX"
+
+    venda.cliente = venda.comprador = _normalizar_cliente(payload)
+    venda.produto_id = itens[0].produto.id
+    venda.quantidade = sum(item.quantidade for item in itens)
+    venda.itens = itens
+    venda.valor_total = venda.preco_total = total / 100
+    venda.forma_pagamento = forma_pagamento
+    venda.pagamentos = pagamentos
+    venda.associado_id = associado_id
+    venda.desconto_percentual = 10 if associado_id else 0
+    venda.valor_desconto = desconto / 100
+    venda.status = payload.get("status") or "Concluída"
+    venda.estoque_baixado = True
+    db.add(venda)
+    db.flush()
+    return venda
+
+
+def buscar_venda(db: Session, venda_id: int):
+    venda = db.get(Venda, venda_id)
+    if venda is None:
+        raise HTTPException(status_code=404, detail="Venda não encontrada.")
+    return venda
+
+
+def excluir_venda(db: Session, venda: Venda):
+    _repor_estoque(venda)
+    db.delete(venda)

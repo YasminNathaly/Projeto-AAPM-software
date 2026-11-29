@@ -8,7 +8,7 @@ import os
 import re
 import shutil
 import uuid
-from typing import Optional, Union
+from typing import Annotated, Optional, Union
 
 from fastapi import FastAPI, Request, Depends, Form, HTTPException, status, UploadFile, File
 from fastapi.staticfiles import StaticFiles
@@ -16,7 +16,7 @@ from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
 
@@ -25,8 +25,9 @@ from app.auth_utils import hash_senha
 
 # 1. Importações do banco e dos routers
 from app.database import engine, Base, get_db
+from app.models.venda import ItemVenda
 from app.routers import categoria_router, produto_router
-from app.routers.auth_router import router as auth_router
+from app.routers.auth_router import get_usuario_atual, router as auth_router
 from app.routers.fornecedor import router as fornecedor_router
 from app.routers.variacao_router import router as variacao_router
 from app.routers.venda_router import router as venda_router
@@ -112,6 +113,8 @@ def garantir_colunas_vendas():
             "produto_id": "INTEGER",
             "quantidade": "INTEGER",
             "forma_pagamento": "TEXT",
+            "pagamentos": "JSON",
+            "estoque_baixado": "BOOLEAN NOT NULL DEFAULT FALSE",
             "preco_total": "REAL",
             "associado_id": "INTEGER",
             "desconto_percentual": "REAL",
@@ -210,6 +213,14 @@ async def custom_404_handler(request: Request, exc: Exception):
 # SCHEMAS PYDANTIC
 # ─────────────────────────────────────────────────────────────────────────────
 
+class VariacaoDoProdutoSchema(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    id: int | None = Field(default=None, gt=0)
+    nome_variacao: str = Field(min_length=1, max_length=50)
+    estoque: int = Field(default=0, ge=0)
+
+
 class ProdutoSchema(BaseModel):
     nome: str
     preco: Union[float, str]
@@ -219,6 +230,7 @@ class ProdutoSchema(BaseModel):
     disponivel: Optional[Union[int, bool, str]] = 1
     categoria_id: Optional[Union[int, str]] = None
     imagem_url: Optional[str] = ""
+    variacoes: list[VariacaoDoProdutoSchema] | None = None
 
     @field_validator("preco", mode="before")
     def tratar_preco(cls, v):
@@ -490,6 +502,7 @@ async def api_listar_produtos(db: Session = Depends(get_db)):
             "nome": p.nome,
             "preco": p.preco,
             "tamanho": getattr(p, "tamanho", ""),
+            "cor": p.cor,
             "quantidade": getattr(p, "quantidade", getattr(p, "estoque", 0)) or 0,
             "estoque": getattr(p, "estoque", getattr(p, "quantidade", 0)) or 0,
             "disponivel": getattr(p, "disponivel", True),
@@ -534,6 +547,14 @@ def criar_categoria(dados: CategoriaSchema, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(nova)
     return {"status": "criado", "id": nova.id}
+
+@app.post("/api/categorias/lote", status_code=201, dependencies=[Depends(get_usuario_atual)])
+def criar_categorias_lote(dados: Annotated[list[CategoriaSchema], Field(min_length=1)], db: Session = Depends(get_db)):
+    registros = [Categoria(**item.model_dump()) for item in dados]
+    db.add_all(registros)
+    db.commit()
+    return {"ids": [categoria.id for categoria in registros]}
+
 
 @app.put("/api/categorias/{categoria_id}")
 async def atualizar_categoria(categoria_id: int, dados: CategoriaSchema, db: Session = Depends(get_db)):
@@ -719,9 +740,29 @@ async def deletar_usuario(usuario_id: int, db: Session = Depends(get_db)):
 # CRUD PRODUTOS
 # ─────────────────────────────────────────────────────────────────────────────
 
-@app.post("/api/produtos")
-@app.post("/admin/produtos")
-async def criar_produto(dados: ProdutoSchema, db: Session = Depends(get_db)):
+def sincronizar_variacoes_produto(db: Session, produto, variacoes: list[VariacaoDoProdutoSchema]):
+    existentes = {v.id: v for v in produto.variacoes}
+    ids_informados = [v.id for v in variacoes if v.id is not None]
+    ids = set(ids_informados)
+    if len(ids) != len(ids_informados) or not ids.issubset(existentes):
+        raise HTTPException(status_code=422, detail="A lista contém variações inválidas para este produto.")
+
+    removidas = existentes.keys() - ids
+    if removidas and db.query(ItemVenda.id).filter(ItemVenda.variacao_id.in_(removidas)).first():
+        raise HTTPException(status_code=409, detail="Uma variação vinculada a uma venda não pode ser removida. Atualize o estoque dela para zero.")
+
+    for variacao_id in removidas:
+        produto.variacoes.remove(existentes[variacao_id])
+    for dados in variacoes:
+        if dados.id is None:
+            produto.variacoes.append(VariacaoProduto(nome_variacao=dados.nome_variacao, estoque=dados.estoque))
+        else:
+            variacao = existentes[dados.id]
+            variacao.nome_variacao = dados.nome_variacao
+            variacao.estoque = dados.estoque
+
+
+def montar_produto(db: Session, dados: ProdutoSchema):
     if not Produto:
         raise HTTPException(status_code=501, detail="Modelo Produto não configurado.")
 
@@ -738,10 +779,27 @@ async def criar_produto(dados: ProdutoSchema, db: Session = Depends(get_db)):
         categoria_id=dados.categoria_id,
         imagem_url=dados.imagem_url
     )
+    if dados.variacoes is not None:
+        sincronizar_variacoes_produto(db, novo, dados.variacoes)
+    return novo
+
+
+@app.post("/api/produtos")
+@app.post("/admin/produtos")
+async def criar_produto(dados: ProdutoSchema, db: Session = Depends(get_db)):
+    novo = montar_produto(db, dados)
     db.add(novo)
     db.commit()
     db.refresh(novo)
     return {"status": "criado", "id": novo.id}
+
+
+@app.post("/api/produtos/lote", status_code=201, dependencies=[Depends(get_usuario_atual)])
+def criar_produtos_lote(dados: Annotated[list[ProdutoSchema], Field(min_length=1)], db: Session = Depends(get_db)):
+    novos = [montar_produto(db, item) for item in dados]
+    db.add_all(novos)
+    db.commit()
+    return {"ids": [produto.id for produto in novos]}
 
 @app.put("/api/produtos/{produto_id}")
 @app.put("/admin/produtos/{produto_id}")
@@ -751,6 +809,9 @@ async def atualizar_produto(produto_id: int, dados: ProdutoSchema, db: Session =
     produto = db.query(Produto).filter(Produto.id == produto_id).first()
     if not produto:
         raise HTTPException(status_code=404, detail="Produto não encontrado.")
+
+    if dados.variacoes is not None:
+        sincronizar_variacoes_produto(db, produto, dados.variacoes)
 
     quantidade = getattr(dados, "quantidade", 0) or getattr(dados, "estoque", 0) or 0
     estoque = getattr(dados, "estoque", quantidade) or quantidade or 0

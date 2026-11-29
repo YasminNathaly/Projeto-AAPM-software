@@ -1,3 +1,12 @@
+{% macro campos_lote(modulo) %}
+<div class="form-group full batch-queue" id="lote-{{ modulo }}" hidden>
+  <div class="batch-queue-header">
+    <h4>Registros no lote <span class="batch-count"></span></h4>
+    <button type="button" class="btn btn-primary batch-save" onclick="salvarLote('{{ modulo }}')">Salvar lote</button>
+  </div>
+  <ul class="batch-items" role="list"></ul>
+</div>
+{% endmacro %}
 <!DOCTYPE html>
 <html lang="pt-BR" data-theme="dark">
 <head>
@@ -109,7 +118,7 @@
       <div class="menu-item-content">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M3 4h2l2.4 12.2a2 2 0 0 0 2 1.8h7.2a2 2 0 0 0 2-1.6L21 8H6"/></svg>
       </div>
-      <span class="menu-tooltip">Venda</span>
+      <span class="menu-tooltip">Vendas</span>
     </a>
 
     <!-- MEXI AQUI: novo item de menu — Relatório de notificações lidas -->
@@ -213,23 +222,18 @@
             <input type="text" id="catDesc" class="form-control" placeholder="Breve descrição da categoria">
           </div>
           <input type="hidden" id="catId">
-          <div class="form-group full">
+          <div class="form-group full batch-form-actions">
             <button type="submit" class="btn btn-primary" style="width: fit-content;">+ Cadastrar Categoria</button>
+            <button type="submit" class="btn btn-outline" name="modo" value="lote">Adicionar ao lote</button>
           </div>
+          {{ campos_lote('categoria') }}
         </form>
       </div>
 
-      <div class="card reveal">
-        <div class="card-title">Categorias Cadastradas</div>
-        <div class="table-responsive">
-          <table>
-            <thead>
-              <tr><th>Código</th><th>Nome</th><th>Descrição</th><th>Status</th><th>Ações</th></tr>
-            </thead>
-            <tbody id="tblCategorias"></tbody>
-          </table>
-        </div>
-        <div class="paginacao-container" id="pagCategorias"></div>
+      <div class="record-panel reveal">
+        <h3 class="record-panel-title">Categorias cadastradas</h3>
+        <ul class="record-grid" role="list" id="gridCategorias"></ul>
+        <div class="paginacao-container record-pagination" id="pagCategorias"></div>
       </div>
     </section>
 
@@ -322,9 +326,11 @@
             <button type="button" class="btn btn-outline btn-add-variacao" onclick="adicionarVariacaoRow()">+ Adicionar Variação</button>
           </div>
           <input type="hidden" id="prodId">
-          <div class="form-group full">
+          <div class="form-group full batch-form-actions">
             <button type="submit" class="btn btn-primary" id="prodSubmitBtn" style="width: fit-content;">+ Cadastrar Produto</button>
+            <button type="submit" class="btn btn-outline" name="modo" value="lote">Adicionar ao lote</button>
           </div>
+          {{ campos_lote('produto') }}
         </form>
       </div>
 
@@ -394,6 +400,12 @@
 
    <!-- 5. VITRINES -->
 <section id="armario" class="view-content">
+  <div class="record-panel reveal">
+    <h3 class="record-panel-title">Vitrines cadastradas</h3>
+    <ul class="record-grid" role="list" id="gridVitrines"></ul>
+    <div class="paginacao-container record-pagination" id="pagArmarios"></div>
+  </div>
+
   <div class="card reveal">
     <div class="card-title">Cadastrar vitrine</div>
     <form onsubmit="addArmario(event)" class="form-grid">
@@ -418,21 +430,12 @@
         <input type="text" id="armNomeCompleto" class="form-control" placeholder="Ex: João da Silva">
       </div>
       <input type="hidden" id="armId">
-      <div class="form-group full">
+      <div class="form-group full batch-form-actions">
         <button type="submit" class="btn btn-primary" id="armSubmitBtn" style="width: fit-content;">+ Cadastrar vitrine</button>
+        <button type="submit" class="btn btn-outline" name="modo" value="lote">Adicionar ao lote</button>
       </div>
+      {{ campos_lote('armario') }}
     </form>
-  </div>
-
-  <div class="card reveal">
-    <div class="card-title">Vitrines cadastradas</div>
-    <div class="table-responsive">
-      <table>
-        <thead><tr><th>Número</th><th>Localização</th><th>Status</th><th>Nome Completo</th><th>Ações</th></tr></thead>
-        <tbody id="tblArmarios"></tbody>
-      </table>
-    </div>
-    <div class="paginacao-container" id="pagArmarios"></div>
   </div>
 </section>
 
@@ -482,6 +485,12 @@
 
     <!-- 7. VENDA -->
     <section id="venda" class="view-content">
+      <div class="record-panel reveal">
+        <h3 class="record-panel-title">Hist&oacute;rico de vendas</h3>
+        <ul class="record-grid" role="list" id="gridVendas"></ul>
+        <div class="paginacao-container record-pagination" id="pagVendas"></div>
+      </div>
+
       <div class="card reveal">
         <div class="card-title">Registrar Nova Venda</div>
         <form onsubmit="addVenda(event)" class="form-grid">
@@ -502,6 +511,11 @@
             <input type="text" id="vendaProdutoBusca" class="form-control" placeholder="Digite pra buscar..." list="vendaProdutoList" autocomplete="off" required oninput="resolverProdutoBusca()">
             <datalist id="vendaProdutoList"></datalist>
             <input type="hidden" id="vendaProduto">
+          </div>
+
+          <div class="form-group" id="vendaVariacaoCampo" hidden>
+            <label for="vendaVariacao">Variação da joia</label>
+            <select id="vendaVariacao" class="form-control" onchange="atualizarResumoVenda()"></select>
           </div>
 
           <div class="form-group">
@@ -533,23 +547,15 @@
               <span class="venda-resumo-desconto" id="vendaResumoDescontoWrap">Desconto associado (10%): <strong id="vendaResumoDesconto">- R$ 0,00</strong></span>
               <span class="venda-resumo-total">Total: <strong id="vendaResumoTotal">R$ 0,00</strong></span>
             </div>
+            <p id="vendaResumoItensAdicionais" class="record-label" hidden></p>
           </div>
 
-          <div class="form-group full">
+          <div class="form-group full batch-form-actions">
             <button type="submit" class="btn btn-primary" id="vendaSubmitBtn" style="width: fit-content;">+ Concluir Venda</button>
+            <button type="submit" class="btn btn-outline" name="modo" value="lote">Adicionar ao lote</button>
           </div>
+          {{ campos_lote('venda') }}
         </form>
-      </div>
-
-      <div class="card reveal">
-        <div class="card-title">Histórico de Vendas</div>
-        <div class="table-responsive">
-          <table>
-            <thead><tr><th>Data/Hora</th><th>Cliente</th><th>Item</th><th>Qtd</th><th>Associado</th><th>Total</th><th>Pagamento</th><th>Ações</th></tr></thead>
-            <tbody id="tblVendas"></tbody>
-          </table>
-        </div>
-        <div class="paginacao-container" id="pagVendas"></div>
       </div>
     </section>
 
@@ -665,13 +671,23 @@
     </div>
   </div>
 
+  <dialog id="adminRecordDetail" class="admin-record-detail" aria-labelledby="adminRecordName"
+    onclick="if (event.target === this) this.close()">
+    <div class="admin-record-content">
+      <button type="button" class="detail-close" aria-label="Fechar detalhes" autofocus onclick="this.closest('dialog').close()">&times;</button>
+      <div id="adminRecordContent"></div>
+    </div>
+  </dialog>
+
   <!-- MODAL DE DETALHES DO PRODUTO -->
   <div class="detail-overlay" id="produtoModalOverlay" onclick="fecharProdutoModal(event)">
-    <div class="detail-modal" onclick="event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="produtoModalNome">
+    <div class="detail-modal produto-detail-modal" onclick="event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="produtoModalNome">
       <button class="detail-close" onclick="fecharProdutoModal()" title="Fechar" aria-label="Fechar">&times;</button>
-      <img id="produtoModalImg" class="detail-modal-img" src="" alt="" style="display:none;">
-      <div id="produtoModalImgEmpty" class="detail-modal-img-empty" style="display:none;">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      <div class="produto-detail-media">
+        <img id="produtoModalImg" class="detail-modal-img" alt="" style="display:none;">
+        <div id="produtoModalImgEmpty" class="detail-modal-img-empty" style="display:none;" aria-label="Produto sem foto">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        </div>
       </div>
       <div class="detail-modal-body">
         <h3 id="produtoModalNome">-</h3>
@@ -693,7 +709,8 @@
             <span class="dm-value price" id="produtoModalPreco">-</span>
           </div>
         </div>
-        <div id="produtoModalVariacoes" style="margin-top: 1rem;"></div>
+        <h4 class="produto-detail-variants-title">Variações</h4>
+        <ul id="produtoModalVariacoes" class="produto-detail-variants" role="list"></ul>
       </div>
     </div>
   </div>
@@ -769,5 +786,5 @@
   <!-- MEXI AQUI: script do Cropper.js, precisa estar carregado antes do script principal -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js" integrity="sha384-jzwsV9ieM/KUDMeo+d8dc+jm0GEl7ywPNwg10alB5BodVuC/Kx9RpEnyrl2Om9zH" crossorigin="anonymous"></script>
 
-  <script src="script.js" defer></script></body>
+</body>
 </html>

@@ -2,7 +2,7 @@ from sqlite3 import SQLITE_CONSTRAINT_UNIQUE
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -65,6 +65,14 @@ def listar_admin(db: Session = Depends(get_db)):
 )
 def criar(vitrine: VitrineDados, db: Session = Depends(get_db)):
     return gravar_vitrine(db, armario_controller.criar, vitrine)
+
+
+@router.post(
+    "/lote", response_model=list[VitrineAdministrativa], status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(exigir_usuario_ativo)],
+)
+def criar_lote(vitrines: Annotated[list[VitrineDados], Field(min_length=1)], db: Session = Depends(get_db)):
+    return gravar_vitrine(db, armario_controller.criar_lote, vitrines)
 
 
 @router.put("/{armario_id}", response_model=VitrineAdministrativa, dependencies=[Depends(exigir_usuario_ativo)])

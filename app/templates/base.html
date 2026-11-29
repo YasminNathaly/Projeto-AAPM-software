@@ -848,8 +848,74 @@
     .product-body { padding: clamp(1.25rem, 2vw, 1.75rem); display: flex; flex-direction: column; gap: 8px; }
     .product-category { font-size: 0.74rem; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.06em; }
     .product-title { font-size: 1.2rem; font-weight: 750; color: var(--text-main); }
+    .product-detail-trigger {
+      color: inherit;
+      background: transparent;
+      border: 0;
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+    }
+    .product-detail-trigger::after { content: ''; position: absolute; inset: 0; }
+    .product-detail-trigger:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+    .product-item .product-add-btn { position: relative; z-index: 1; }
     .product-price { font-family: 'Nunito', 'Arial Rounded MT Bold', sans-serif; font-size: 1.5rem; color: var(--text-main); margin-top: 4px; letter-spacing: 0.02em; }
     .product-sku { font-size: 0.7rem; color: var(--text-dark); }
+
+    body:has(.public-product-detail[open]) { overflow: hidden; }
+    .public-product-detail {
+      position: fixed;
+      inset: 0;
+      margin: auto;
+      width: min(58rem, calc(100% - 2rem));
+      max-height: 90dvh;
+      overflow: auto;
+      border: 1px solid var(--primary-soft-border);
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      color: var(--text-main);
+      box-shadow: var(--shadow);
+    }
+    .public-product-detail::backdrop { background: rgba(8, 6, 5, 0.76); backdrop-filter: blur(7px); }
+    .public-product-detail[open] { animation: product-detail-in 0.25s var(--ease) both; }
+    @keyframes product-detail-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+    .product-detail-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+    .product-detail-media { display: grid; align-items: center; background: var(--bg-card-2); }
+    .product-detail-media img { width: 100%; height: clamp(16rem, 37vw, 30rem); object-fit: contain; }
+    .product-detail-body { padding: clamp(1.2rem, 3vw, 2.4rem); }
+    .product-detail-body h2 {
+      margin-top: 0.35rem;
+      padding-right: 1.5rem;
+      font-size: clamp(1.5rem, 3vw, 2.35rem);
+      line-height: 1.12;
+      overflow-wrap: anywhere;
+    }
+    .product-detail-close {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      z-index: 1;
+      width: 2.5rem;
+      height: 2.5rem;
+      border: 1px solid var(--border-color);
+      border-radius: 50%;
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .product-detail-facts { display: flex; flex-wrap: wrap; gap: 0.65rem 1.25rem; margin: 1rem 0; }
+    .product-detail-facts dt, .product-detail-stock { color: var(--text-muted); font-size: 0.82rem; }
+    .product-detail-facts dd { font-size: 0.9rem; overflow-wrap: anywhere; }
+    .product-detail-form label { display: block; margin-bottom: 0.35rem; font-size: 0.9rem; }
+    .product-detail-stock { min-height: 1.25rem; margin-top: 0.4rem; }
+    .product-detail-form .product-add-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    @media (prefers-reduced-motion: reduce) { .public-product-detail[open] { animation: none; } }
+    @media (max-width: 680px) {
+      .product-detail-layout { grid-template-columns: minmax(0, 1fr); }
+      .product-detail-media img { height: min(38dvh, 16rem); }
+    }
 
     @media (min-width: 2000px) {
       #produtos :is(.page-title-box, .product-filters, .product-grid-container) {
@@ -1974,6 +2040,33 @@
     </section>
  
   </main>
+
+  <dialog id="publicProductDetail" class="public-product-detail" aria-labelledby="publicProductName"
+    onclick="if (event.target === this) this.close()">
+    <div class="product-detail-layout">
+      <button type="button" class="product-detail-close" aria-label="Fechar detalhes" autofocus
+        onclick="this.closest('dialog').close()">&times;</button>
+      <div class="product-detail-media"><img id="publicProductImage" alt=""></div>
+      <div class="product-detail-body">
+        <span class="product-category" id="publicProductCategory"></span>
+        <h2 id="publicProductName"></h2>
+        <div class="product-price" id="publicProductPrice"></div>
+        <dl class="product-detail-facts">
+          <div><dt>SKU</dt><dd id="publicProductSku"></dd></div>
+          <div id="publicProductSizeField" hidden><dt>Tamanho</dt><dd id="publicProductSize"></dd></div>
+          <div id="publicProductColorField" hidden><dt>Cor</dt><dd id="publicProductColor"></dd></div>
+        </dl>
+        <form class="product-detail-form" onsubmit="adicionarDetalheAoCarrinho(event)">
+          <div id="publicProductVariationField" hidden>
+            <label for="publicProductVariation">Variação</label>
+            <select class="form-control" id="publicProductVariation" onchange="atualizarDetalheProduto()"></select>
+          </div>
+          <p id="publicProductStock" class="product-detail-stock" aria-live="polite"></p>
+          <button type="submit" id="publicProductAdd" class="product-add-btn">Adicionar ao carrinho</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
  
   <script>
    
@@ -2354,9 +2447,10 @@
               nome: p.nome,
               categoria_id: p.categoria_id ?? null,
               preco: Number(p.preco || 0),
-              imagem_url: p.imagem_url || 'app/static/assets/4810979-cloud-landscape-green-mountain-outdoor-with-blue-sky-vector-background-vetor.jpg',
+              imagem_url: p.imagem_url || '',
               sku: p.sku || null,
               tamanho: p.tamanho || '',
+              cor: p.cor || '',
               quantidade: p.quantidade ?? p.estoque ?? 0,
               variacoes: p.variacoes || p.variantes || p.variations || []
             }));
@@ -2493,7 +2587,8 @@
             <img src="${produtoImg}" ${fontesImagem} class="product-thumb" alt="${produtoNome}" loading="lazy" decoding="async">
             <div class="product-body">
               <span class="product-category">${escapeHtml(getProductCategoryLabel(p))}</span>
-              <div class="product-title">${produtoNome}</div>
+              <h3 class="product-title"><button type="button" class="product-detail-trigger" aria-haspopup="dialog"
+                onclick="abrirDetalheProduto(${produtoIdNum}, this)">${produtoNome}</button></h3>
               <div class="product-price">R$ ${produtoPreco.toFixed(2)}</div>
               ${renderVariationChips(p)}
               <div class="product-sku">SKU: ${produtoSku}</div>
@@ -2529,8 +2624,75 @@
       return products.find((p) => String(p.id) === String(id));
     }
 
+    const moedaProdutoPublico = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    function findProductVariation(produto, id) {
+      return produto?.variacoes.find(v => String(v.id) === String(id));
+    }
+
+    function priceForVariation(produto, variacao) {
+      return Number(produto.preco || 0) + Number(variacao?.preco_adicional || 0);
+    }
+
+    function abrirDetalheProduto(productId, trigger) {
+      const produto = findProductById(productId);
+      if (!produto) return;
+      const dialog = document.getElementById('publicProductDetail');
+      const foto = document.getElementById('publicProductImage');
+      const miniatura = trigger.closest('.product-item').querySelector('.product-thumb');
+      foto.src = miniatura.getAttribute('src');
+      foto.alt = produto.nome;
+      document.getElementById('publicProductName').textContent = produto.nome;
+      document.getElementById('publicProductCategory').textContent = getProductCategoryLabel(produto);
+      document.getElementById('publicProductSku').textContent = produto.sku || `PROD-${produto.id}`;
+      document.getElementById('publicProductSizeField').hidden = !produto.tamanho;
+      document.getElementById('publicProductSize').textContent = produto.tamanho;
+      document.getElementById('publicProductColorField').hidden = !produto.cor;
+      document.getElementById('publicProductColor').textContent = produto.cor;
+
+      const options = produto.variacoes.map(variacao => {
+        const nome = variacao.nome_variacao || variacao.nome || variacao.name;
+        const estoque = Number(variacao.estoque ?? variacao.quantidade ?? 0);
+        const option = new Option(estoque > 0 ? nome : `${nome} (esgotada)`, variacao.id);
+        option.disabled = estoque <= 0;
+        return option;
+      });
+      document.getElementById('publicProductVariation').replaceChildren(new Option('Selecione uma opção', ''), ...options);
+      document.getElementById('publicProductVariationField').hidden = !options.length;
+      dialog.dataset.productId = produto.id;
+      atualizarDetalheProduto();
+      dialog.showModal();
+    }
+
+    function atualizarDetalheProduto() {
+      const produto = findProductById(document.getElementById('publicProductDetail').dataset.productId);
+      const variacao = findProductVariation(produto, document.getElementById('publicProductVariation').value);
+      const precisaEscolher = produto.variacoes.length > 0 && !variacao;
+      const estoque = variacao ? Number(variacao.estoque ?? variacao.quantidade ?? 0) : produto.quantidade;
+      document.getElementById('publicProductPrice').textContent = moedaProdutoPublico.format(priceForVariation(produto, variacao));
+      const semOpcoes = precisaEscolher && produto.variacoes.every(v => Number(v.estoque ?? v.quantidade ?? 0) <= 0);
+      document.getElementById('publicProductStock').textContent = precisaEscolher
+        ? (semOpcoes ? 'Variações esgotadas.' : 'Escolha uma variação para ver o estoque.')
+        : `${estoque} em estoque`;
+      document.getElementById('publicProductAdd').disabled = precisaEscolher || estoque <= 0;
+    }
+
+    function adicionarDetalheAoCarrinho(event) {
+      event.preventDefault();
+      const id = document.getElementById('publicProductDetail').dataset.productId;
+      const variationId = document.getElementById('publicProductVariation').value || null;
+      const adicionou = addToCart(id, 1, variationId);
+      document.getElementById('publicProductStock').textContent = adicionou
+        ? 'Adicionado ao carrinho.'
+        : 'O carrinho já atingiu o estoque disponível.';
+    }
+
     function addToCartFromButton(btnEl, productId) {
-      addToCart(productId, 1);
+      if (findProductById(productId)?.variacoes.length) {
+        abrirDetalheProduto(productId, btnEl);
+        return;
+      }
+      if (!addToCart(productId, 1)) return;
       if (btnEl) {
         btnEl.classList.add('added');
         const original = btnEl.innerHTML;
@@ -2542,40 +2704,55 @@
       }
     }
 
-    function addToCart(productId, qty) {
-      const produto = findProductById(productId);
-      if (!produto) return;
+    function cartMatches(item, productId, variationId) {
+      return String(item.id) === String(productId) && String(item.variacao_id ?? '') === String(variationId ?? '');
+    }
 
-      const existing = cart.find((item) => String(item.id) === String(productId));
+    function addToCart(productId, qty, variationId = null) {
+      const produto = findProductById(productId);
+      if (!produto) return false;
+
+      const variacao = findProductVariation(produto, variationId);
+      const existing = cart.find(item => cartMatches(item, productId, variationId));
+      if (produto.variacoes.length && (!variacao || Number(variacao.estoque ?? variacao.quantidade ?? 0) < (existing?.qty ?? 0) + qty)) {
+        return false;
+      }
       if (existing) {
         existing.qty += qty;
       } else {
         cart.push({
           id: produto.id,
           nome: produto.nome || 'Joia',
-          preco: Number(produto.preco || 0),
+          preco: priceForVariation(produto, variacao),
           imagem_url: produto.imagem_url || '',
+          variacao_id: variacao?.id ?? null,
+          variacao_nome: variacao?.nome_variacao || variacao?.nome || variacao?.name || '',
           qty: qty
         });
       }
       saveCart();
       renderCart();
       bumpCartBadge();
+      return true;
     }
 
-    function updateCartQty(productId, delta) {
-      const item = cart.find((i) => String(i.id) === String(productId));
+    function updateCartQty(productId, delta, variationId = null) {
+      const item = cart.find(i => cartMatches(i, productId, variationId));
       if (!item) return;
+      if (delta > 0 && variationId !== null) {
+        const variacao = findProductVariation(findProductById(productId), variationId);
+        if (!variacao || item.qty + delta > Number(variacao.estoque ?? variacao.quantidade ?? 0)) return;
+      }
       item.qty += delta;
       if (item.qty <= 0) {
-        cart = cart.filter((i) => String(i.id) !== String(productId));
+        cart = cart.filter(i => !cartMatches(i, productId, variationId));
       }
       saveCart();
       renderCart();
     }
 
-    function removeCartItem(productId) {
-      cart = cart.filter((i) => String(i.id) !== String(productId));
+    function removeCartItem(productId, variationId = null) {
+      cart = cart.filter(i => !cartMatches(i, productId, variationId));
       saveCart();
       renderCart();
     }
@@ -2624,17 +2801,19 @@
         const itemImg = sanitizeUrl(item.imagem_url) || 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=200&auto=format&fit=crop';
         const itemNome = escapeHtml(item.nome);
         const itemIdNum = Number(item.id) || 0;
+        const variationId = Number(item.variacao_id) || null;
         return `
         <div class="cart-item">
           <img src="${itemImg}" class="cart-item-thumb" alt="${itemNome}">
           <div class="cart-item-info">
             <div class="cart-item-name">${itemNome}</div>
+            ${item.variacao_nome ? `<div class="cart-item-price">${escapeHtml(item.variacao_nome)}</div>` : ''}
             <div class="cart-item-price">R$ ${item.preco.toFixed(2)} un.</div>
             <div class="cart-item-controls">
-              <button type="button" class="cart-qty-btn" onclick="updateCartQty('${itemIdNum}', -1)">&minus;</button>
+              <button type="button" class="cart-qty-btn" onclick="updateCartQty(${itemIdNum}, -1, ${variationId})">&minus;</button>
               <span class="cart-qty-value">${item.qty}</span>
-              <button type="button" class="cart-qty-btn" onclick="updateCartQty('${itemIdNum}', 1)">+</button>
-              <button type="button" class="cart-item-remove" onclick="removeCartItem('${itemIdNum}')">Remover</button>
+              <button type="button" class="cart-qty-btn" onclick="updateCartQty(${itemIdNum}, 1, ${variationId})">+</button>
+              <button type="button" class="cart-item-remove" onclick="removeCartItem(${itemIdNum}, ${variationId})">Remover</button>
             </div>
           </div>
         </div>
@@ -2658,7 +2837,8 @@
 
       const linhas = ['Olá! Gostaria de fazer o seguinte pedido na Joalheria:', ''];
       cart.forEach((item) => {
-        linhas.push(`• ${item.qty}x ${item.nome} — R$ ${(item.preco * item.qty).toFixed(2)}`);
+        const variacao = item.variacao_nome ? ` (${item.variacao_nome})` : '';
+        linhas.push(`• ${item.qty}x ${item.nome}${variacao} — R$ ${(item.preco * item.qty).toFixed(2)}`);
       });
       linhas.push('', `Total: R$ ${cartTotal().toFixed(2)}`);
 
