@@ -803,8 +803,8 @@
       if (!cropperInstance) return;
 
       const canvas = cropperInstance.getCroppedCanvas({
-        maxWidth: 1200,
-        maxHeight: 1200,
+        maxWidth: 3840,
+        maxHeight: 3840,
         imageSmoothingQuality: 'high'
       });
 
