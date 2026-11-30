@@ -44,7 +44,7 @@ bcrypt
 # ==========================================
 google-genai
 
- fastapi uvicorn 
+ fastapi  
  python-dotenv 
  passlib [bcrypt]
  pydantic[email]
