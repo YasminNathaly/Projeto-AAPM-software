@@ -260,13 +260,19 @@
     html[data-theme="light"] .icon-btn .icon-sun { display: none; }
     html[data-theme="light"] .icon-btn .icon-moon { display: block; }
 
-    .theme-transition-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 10002;
-      pointer-events: none;
-      background: #c9a24b;
-      clip-path: circle(0);
+    html.theme-changing::view-transition-old(root),
+    html.theme-changing::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+
+    html.theme-changing::view-transition-new(root) {
+      animation: reveal-theme 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes reveal-theme {
+      from { clip-path: circle(0 at var(--theme-origin)); }
+      to { clip-path: circle(var(--theme-radius) at var(--theme-origin)); }
     }
 
     .btn-auth {
@@ -2084,21 +2090,17 @@
       setStoredTheme(theme);
     }
 
-    let themeTransition;
-
     function toggleTheme(button) {
-      if (themeTransition) return;
+      const root = document.documentElement;
+      if (root.classList.contains('theme-changing')) return;
 
-      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-      const newTheme = isLight ? 'dark' : 'light';
-      const gsap = window.gsap;
+      const newTheme = root.dataset.theme === 'light' ? 'dark' : 'light';
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!gsap || reducedMotion) {
+      if (!document.startViewTransition || reducedMotion) {
         applyThemeAttribute(newTheme);
         return;
       }
 
-      const vitrinesActive = document.querySelector('#armarios.active');
       const rect = button.getBoundingClientRect();
       const x = rect.left + rect.width / 2;
       const y = rect.top + rect.height / 2;
@@ -2106,33 +2108,17 @@
         Math.max(x, window.innerWidth - x),
         Math.max(y, window.innerHeight - y)
       ) + 2;
-      const circle = (size) => `circle(${size}px at ${x}px ${y}px)`;
-      const icons = button.querySelectorAll('svg');
-      const overlay = document.createElement('div');
-      overlay.className = 'theme-transition-overlay';
-      overlay.setAttribute('aria-hidden', 'true');
-      overlay.style.clipPath = vitrinesActive ? 'none' : circle(0);
-      if (vitrinesActive) {
-        overlay.style.opacity = '0';
-        overlay.style.background = getComputedStyle(document.documentElement).getPropertyValue('--bg-main');
-      }
-      document.body.appendChild(overlay);
 
-      themeTransition = gsap.timeline({
-        onComplete: () => {
-          overlay.remove();
-          themeTransition = undefined;
-        }
-      });
-
-      const coverDuration = vitrinesActive ? 0.25 : 0.58;
-      const cover = vitrinesActive ? { opacity: 1 } : { clipPath: circle(radius) };
-      themeTransition
-        .to(overlay, { ...cover, duration: coverDuration, ease: 'power3.inOut' }, 0)
-        .to(icons, { rotation: isLight ? -28 : 28, duration: Math.min(0.28, coverDuration), ease: 'power2.out' }, 0)
-        .call(applyThemeAttribute, [newTheme], coverDuration)
-        .to(overlay, { opacity: 0, duration: 0.42, ease: 'sine.inOut' }, coverDuration)
-        .to(icons, { rotation: 0, duration: 0.42, ease: 'power2.out', clearProps: 'transform' }, coverDuration);
+      root.style.setProperty('--theme-origin', x + 'px ' + y + 'px');
+      root.style.setProperty('--theme-radius', radius + 'px');
+      root.classList.add('theme-changing');
+      const transition = document.startViewTransition(() => applyThemeAttribute(newTheme));
+      const finish = () => {
+        root.classList.remove('theme-changing');
+        root.style.removeProperty('--theme-origin');
+        root.style.removeProperty('--theme-radius');
+      };
+      transition.finished.then(finish, finish);
     }
 
     (function initHeroPlayback() {
