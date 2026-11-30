@@ -2,6 +2,8 @@
 
 Plataforma web completa desenvolvida para a **Associação de Pais e Mestres (AAPM)** da **Escola SENAI "Francisco Matarazzo" – Brás (São Paulo/SP)**. O sistema reúne loja virtual para alunos e colaboradores, checkout com pagamento **PIX automatizado (QR Code + EMV Copia e Cola + Webhook com baixa de estoque)**, gestão de armários, cadastro e filtragem de associados, controle de fornecedores e painel administrativo completo.
 
+🌐 **Acesse o sistema online:** [https://projeto-aapm-software.onrender.com](https://projeto-aapm-software.onrender.com)
+
 ---
 
 ## ✨ Funcionalidades Principais
@@ -35,6 +37,18 @@ O sistema foi avaliado pelo **Google Lighthouse** e conquistou nota máxima (fai
 | ♿ **Acessibilidade (Accessibility)** | **98 / 100** | **9,8 / 10** |
 | 🛡️ **Práticas Recomendadas (Best Practices)** | **96 / 100** | **9,6 / 10** |
 | 🔍 **SEO** | **90 / 100** | **9,0 / 10** |
+
+---
+
+## ⚙️ Instalação Rápida
+
+Para instalar todas as bibliotecas necessárias de uma única vez e rodar o projeto localmente:
+
+```bash
+pip install bcrypt fastapi jinja2 "passlib[bcrypt]" playwright "pydantic[email]" python-dotenv python-jose python-multipart sqlalchemy uvicorn
+```
+
+*(Caso utilize o arquivo `requirements.txt` na raiz do projeto, também é possível instalar com `pip install -r requirements.txt`.)*
 
 ---
 
