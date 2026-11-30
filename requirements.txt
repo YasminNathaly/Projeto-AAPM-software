@@ -43,3 +43,8 @@ bcrypt
 # ASSISTENTE COM IA
 # ==========================================
 google-genai
+
+ fastapi uvicorn 
+ python-dotenv 
+ passlib [bcrypt]
+ pydantic[email]
