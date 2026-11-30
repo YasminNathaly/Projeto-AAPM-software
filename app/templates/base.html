@@ -2776,12 +2776,73 @@ html, body {
     function renderOpcoesModalProduto(produto, opcoes) {
       const escolhida = selectedProductVariations[String(produto.id)];
       const optContainer = document.getElementById('prodDetailOptions');
-      optContainer.innerHTML = opcoes.map(o => {
-        const semEstoque = o.estoque <= 0;
-        const ativo = !semEstoque && o.nome === escolhida;
-        const nomeAttr = o.nome.replace(/'/g, "\'");
-        return `<button type="button" class="prod-opt-pill${ativo ? ' active' : ''}" ${semEstoque ? 'disabled' : ''} onclick="selecionarOpcaoModalProduto('${nomeAttr}')">${escapeHtml(o.nome)}</button>`;
-      }).join('');
+      const labelPrincipal = document.querySelector('#prodDetailOptionsWrap .prod-detail-label');
+
+      const pares = opcoes.map(o => {
+        const partes = o.nome.split(' - ');
+        return partes.length === 2 ? { opcao: o, cor: partes[0].trim(), tam: partes[1].trim() } : null;
+      });
+      const ehGradeDupla = pares.length > 0 && pares.every(Boolean) && new Set(pares.map(p => p.cor)).size > 1;
+
+      if (ehGradeDupla) {
+        if (labelPrincipal) labelPrincipal.style.display = 'none';
+        const coresUnicas = [...new Set(pares.map(p => p.cor))];
+        const tamanhosUnicos = [...new Set(pares.map(p => p.tam))];
+        const atualPar = pares.find(p => p.opcao.nome === escolhida) || pares[0];
+        const corAtual = atualPar.cor;
+        const tamAtual = atualPar.tam;
+
+        const mapaCoresHex = {
+          'Preta': '#18181b', 'Preto': '#18181b',
+          'Branca': '#f8fafc', 'Branco': '#f8fafc',
+          'Azul': '#2563eb', 'Rosa': '#ec4899',
+          'Vermelha': '#dc2626', 'Verde': '#16a34a'
+        };
+
+        const htmlCores = coresUnicas.map(cor => {
+          const temEstoqueNaCor = pares.some(p => p.cor === cor && p.opcao.estoque > 0);
+          const alvo = pares.find(p => p.cor === cor && p.tam === tamAtual && p.opcao.estoque > 0)
+                    || pares.find(p => p.cor === cor && p.opcao.estoque > 0)
+                    || pares.find(p => p.cor === cor);
+          const ativo = cor === corAtual;
+          const nomeAttr = alvo.opcao.nome.replace(/'/g, "\'");
+          const hex = mapaCoresHex[cor];
+          const bolinha = hex
+            ? `<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${hex};border:1px solid rgba(148,163,184,0.6);margin-right:7px;vertical-align:-1px;"></span>`
+            : '';
+          return `<button type="button" class="prod-opt-pill${ativo ? ' active' : ''}" ${!temEstoqueNaCor ? 'disabled' : ''} onclick="selecionarOpcaoModalProduto('${nomeAttr}')">${bolinha}${escapeHtml(cor)}</button>`;
+        }).join('');
+
+        const htmlTamanhos = tamanhosUnicos.map(tam => {
+          const alvo = pares.find(p => p.cor === corAtual && p.tam === tam);
+          const semEstoque = !alvo || alvo.opcao.estoque <= 0;
+          const ativo = !semEstoque && tam === tamAtual;
+          const nomeAttr = (alvo ? alvo.opcao.nome : `${corAtual} - ${tam}`).replace(/'/g, "\'");
+          return `<button type="button" class="prod-opt-pill${ativo ? ' active' : ''}" style="min-width:48px;justify-content:center;" ${semEstoque ? 'disabled' : ''} onclick="selecionarOpcaoModalProduto('${nomeAttr}')">${escapeHtml(tam)}</button>`;
+        }).join('');
+
+        optContainer.style.display = 'block';
+        optContainer.innerHTML = `
+          <div style="margin-bottom:12px;">
+            <span class="prod-detail-label" style="display:block;margin-bottom:6px;">Cor: <strong style="color:var(--text-main);">${escapeHtml(corAtual)}</strong></span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">${htmlCores}</div>
+          </div>
+          <div>
+            <span class="prod-detail-label" style="display:block;margin-bottom:6px;">Tamanho: <strong style="color:var(--text-main);">${escapeHtml(tamAtual)}</strong></span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">${htmlTamanhos}</div>
+          </div>
+        `;
+      } else {
+        if (labelPrincipal) labelPrincipal.style.display = '';
+        optContainer.style.display = '';
+        optContainer.innerHTML = opcoes.map(o => {
+          const semEstoque = o.estoque <= 0;
+          const ativo = !semEstoque && o.nome === escolhida;
+          const nomeAttr = o.nome.replace(/'/g, "\'");
+          const rotulo = o.nome.replace(/^Tamanho\s*-\s*/i, '');
+          return `<button type="button" class="prod-opt-pill${ativo ? ' active' : ''}" ${semEstoque ? 'disabled' : ''} onclick="selecionarOpcaoModalProduto('${nomeAttr}')">${escapeHtml(rotulo)}</button>`;
+        }).join('');
+      }
 
       const optObj = opcoes.find(o => o.nome === escolhida);
       const precoTotal = Number(produto.preco || 0) + (optObj ? Number(optObj.precoAdicional || 0) : 0);
