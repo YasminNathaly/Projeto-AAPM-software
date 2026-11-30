@@ -1703,22 +1703,22 @@ html, body {
     <section id="inicio" class="view-content active">
       <div class="hero-container">
  
-<!-- Imagem 1: Fachada do SENAI -->
+<!-- Imagem 1: Fachada do SENAI Francisco Matarazzo -->
 <div
   class="hero-bg active"
-  style="background-image: url('/static/assets/fachada-senai.jpg'), url('/static/assets/SEnai.jpg');">
+  style="background-image: url('/static/assets/fachada-senai.jpg');">
 </div>
 
-<!-- Imagem 2: Fachada do SENAI -->
+<!-- Imagem 2: Estrutura e Tecnologia SENAI -->
 <div
   class="hero-bg"
-  style="background-image: url('/static/assets/fachada-senai.jpg'), url('/static/assets/SEnai.jpg');">
+  style="background-image: url('/static/assets/fotosenai.webp'), url('/static/assets/fachada-senai.jpg');">
 </div>
 
-<!-- Imagem 3: Fachada do SENAI -->
+<!-- Imagem 3: Ambiente Escolar e Comunidade -->
 <div
   class="hero-bg"
-  style="background-image: url('/static/assets/fachada-senai.jpg'), url('/static/assets/SEnai.jpg');">
+  style="background-image: url('/static/assets/img_1_231211_2cdd7550-b282-4a4a-ada5-c76b0c4a3d29_p.jpg'), url('/static/assets/fachada-senai.jpg');">
 </div>
         <div class="hero-overlay"></div>
  
@@ -3519,9 +3519,18 @@ html, body {
  
     // SLIDER HERO
     const heroData = [
-      { title: "Liderança em Formação Técnica e Inovação Industrial", desc: "Referência nacional no desenvolvimento de talentos e soluções para a indústria. Tecnologia de ponta, infraestrutura laboratorial avançada e ecossistema integrado de aprendizagem." },
-      { title: "Infraestrutura Industrial 4.0 e Manufatura Avançada", desc: "Laboratórios equipados com tecnologia real de mercado: Robótica, Células Flexíveis de Manufatura, Redes Industriais e Automação de Processos." },
-      { title: "Parceria Estratégica Entre Escola, Família e Indústria", desc: "Atuação constante do Portal SENAI Brás para assegurar a melhor jornada acadêmica, desenvolvimento humano e inserção no mercado de trabalho." }
+      {
+        title: "Refer?ncia Nacional em Vestu?rio, Moda e Design",
+        desc: "A Escola SENAI \"Francisco Matarazzo\" (Br?s) forma profissionais de excel?ncia com oficinas completas de modelagem, confec??o industrial, design de moda e tecnologia t?xtil."
+      },
+      {
+        title: "Laborat?rios Avan?ados e Tecnologia de Ponta",
+        desc: "Infraestrutura moderna equipada com softwares CAD/CAM, m?quinas industriais de ?ltima gera??o e laborat?rios pr?ticos alinhados ?s demandas reais da ind?stria."
+      },
+      {
+        title: "AAPM SENAI Br?s: Apoio Completo ao Estudante",
+        desc: "Suporte direto ao dia a dia escolar com fornecimento de uniformes, EPIs, aviamentos de costura, materiais t?cnicos e arm?rios individuais para os alunos."
+      }
     ];
  
     let heroIndex = 0;
@@ -3543,7 +3552,7 @@ html, body {
       const backgrounds = document.querySelectorAll('.hero-bg');
       const tabs = document.querySelectorAll('.hero-tab');
       const titleEl = document.querySelector('.hero-title');
-      const descEl = document.querySelector('.hero-descriptionription');
+      const descEl = document.querySelector('.hero-description');
  
       backgrounds.forEach((bg, idx) => bg.classList.toggle('active', idx === heroIndex));
       tabs.forEach((tab, idx) => tab.classList.toggle('active', idx === heroIndex));
