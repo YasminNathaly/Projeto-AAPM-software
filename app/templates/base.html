@@ -511,7 +511,7 @@ html, body {
  
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .reveal, .reveal-stagger > *, .hero-bg { transition: none !important; opacity: 1 !important; transform: none !important; }
+      .reveal, .reveal-stagger > * { transition: none !important; opacity: 1 !important; transform: none !important; } .hero-bg { transition: none !important; }
     }
  
     .page-title-box { padding: 0 7vw; }
@@ -1728,9 +1728,9 @@ html, body {
               <span class="badge-accent">INDÚSTRIA</span>
               ESCOLA SENAI "FRANCISCO MATARAZZO" &mdash; BRÁS
             </div>
-            <h1 class="hero-title">Liderança em Formação Técnica e Inovação Industrial</h1>
+            <h1 class="hero-title">Refer?ncia Nacional em Vestu?rio, Moda e Design</h1>
             <p class="hero-description">
-              Referência nacional no desenvolvimento de talentos e soluções para a indústria. Tecnologia de ponta, infraestrutura laboratorial avançada e ecossistema integrado de aprendizagem.
+              A Escola SENAI "Francisco Matarazzo" (Br?s) forma profissionais de excel?ncia com oficinas completas de modelagem, confec??o industrial, design de moda e tecnologia t?xtil.
             </p>
  
             <div class="hero-cta-row">
@@ -3554,7 +3554,12 @@ html, body {
       const titleEl = document.querySelector('.hero-title');
       const descEl = document.querySelector('.hero-description');
  
-      backgrounds.forEach((bg, idx) => bg.classList.toggle('active', idx === heroIndex));
+      backgrounds.forEach((bg, idx) => {
+        const ativo = idx === heroIndex;
+        bg.classList.toggle('active', ativo);
+        bg.style.opacity = ativo ? '1' : '0';
+        bg.style.zIndex = ativo ? '1' : '0';
+      });
       tabs.forEach((tab, idx) => tab.classList.toggle('active', idx === heroIndex));
  
       if(titleEl) titleEl.innerText = heroData[heroIndex].title;
