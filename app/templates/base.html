@@ -2778,6 +2778,16 @@ html, body {
       const optContainer = document.getElementById('prodDetailOptions');
       const labelPrincipal = document.querySelector('#prodDetailOptionsWrap .prod-detail-label');
 
+      const mapaCoresHex = {
+        'Preta': '#18181b', 'Preto': '#18181b',
+        'Branca': '#f8fafc', 'Branco': '#f8fafc',
+        'Azul': '#2563eb', 'Rosa': '#ec4899',
+        'Vermelha': '#dc2626', 'Vermelho': '#dc2626',
+        'Verde': '#16a34a', 'Amarela': '#eab308', 'Amarelo': '#eab308',
+        'Roxa': '#9333ea', 'Roxo': '#9333ea',
+        'Cinza': '#64748b', 'Laranja': '#f97316', 'Marrom': '#78350f'
+      };
+
       const pares = opcoes.map(o => {
         const partes = o.nome.split(' - ');
         return partes.length === 2 ? { opcao: o, cor: partes[0].trim(), tam: partes[1].trim() } : null;
@@ -2791,13 +2801,6 @@ html, body {
         const atualPar = pares.find(p => p.opcao.nome === escolhida) || pares[0];
         const corAtual = atualPar.cor;
         const tamAtual = atualPar.tam;
-
-        const mapaCoresHex = {
-          'Preta': '#18181b', 'Preto': '#18181b',
-          'Branca': '#f8fafc', 'Branco': '#f8fafc',
-          'Azul': '#2563eb', 'Rosa': '#ec4899',
-          'Vermelha': '#dc2626', 'Verde': '#16a34a'
-        };
 
         const htmlCores = coresUnicas.map(cor => {
           const temEstoqueNaCor = pares.some(p => p.cor === cor && p.opcao.estoque > 0);
@@ -2833,15 +2836,40 @@ html, body {
           </div>
         `;
       } else {
-        if (labelPrincipal) labelPrincipal.style.display = '';
-        optContainer.style.display = '';
-        optContainer.innerHTML = opcoes.map(o => {
-          const semEstoque = o.estoque <= 0;
-          const ativo = !semEstoque && o.nome === escolhida;
-          const nomeAttr = o.nome.replace(/'/g, "\'");
-          const rotulo = o.nome.replace(/^Tamanho\s*-\s*/i, '');
-          return `<button type="button" class="prod-opt-pill${ativo ? ' active' : ''}" ${semEstoque ? 'disabled' : ''} onclick="selecionarOpcaoModalProduto('${nomeAttr}')">${escapeHtml(rotulo)}</button>`;
-        }).join('');
+        const ehSoCores = opcoes.length > 0 && opcoes.every(o => Boolean(mapaCoresHex[o.nome.replace(/^Cor\s*-\s*/i, '').trim()]));
+        if (ehSoCores) {
+          if (labelPrincipal) labelPrincipal.style.display = 'none';
+          const corAtual = (escolhida || opcoes[0].nome).replace(/^Cor\s*-\s*/i, '').trim();
+          const htmlCores = opcoes.map(o => {
+            const semEstoque = o.estoque <= 0;
+            const ativo = !semEstoque && o.nome === escolhida;
+            const nomeAttr = o.nome.replace(/'/g, "\'");
+            const rotulo = o.nome.replace(/^Cor\s*-\s*/i, '').trim();
+            const hex = mapaCoresHex[rotulo];
+            const bolinha = hex
+              ? `<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${hex};border:1px solid rgba(148,163,184,0.6);margin-right:7px;vertical-align:-1px;"></span>`
+              : '';
+            return `<button type="button" class="prod-opt-pill${ativo ? ' active' : ''}" ${semEstoque ? 'disabled' : ''} onclick="selecionarOpcaoModalProduto('${nomeAttr}')">${bolinha}${escapeHtml(rotulo)}</button>`;
+          }).join('');
+
+          optContainer.style.display = 'block';
+          optContainer.innerHTML = `
+            <div>
+              <span class="prod-detail-label" style="display:block;margin-bottom:6px;">Cor: <strong style="color:var(--text-main);">${escapeHtml(corAtual)}</strong></span>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">${htmlCores}</div>
+            </div>
+          `;
+        } else {
+          if (labelPrincipal) labelPrincipal.style.display = '';
+          optContainer.style.display = '';
+          optContainer.innerHTML = opcoes.map(o => {
+            const semEstoque = o.estoque <= 0;
+            const ativo = !semEstoque && o.nome === escolhida;
+            const nomeAttr = o.nome.replace(/'/g, "\'");
+            const rotulo = o.nome.replace(/^Tamanho\s*-\s*/i, '');
+            return `<button type="button" class="prod-opt-pill${ativo ? ' active' : ''}" ${semEstoque ? 'disabled' : ''} onclick="selecionarOpcaoModalProduto('${nomeAttr}')">${escapeHtml(rotulo)}</button>`;
+          }).join('');
+        }
       }
 
       const optObj = opcoes.find(o => o.nome === escolhida);
