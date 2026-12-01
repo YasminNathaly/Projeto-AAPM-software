@@ -2110,20 +2110,104 @@ function atualizarRestantePagamento() {
   }
 }
 
-function atualizarResumoVenda() {
+let itensVendaCarrinho = [];
+
+function obterItensParaCalculoVenda() {
+  if (itensVendaCarrinho.length > 0) {
+    return itensVendaCarrinho.map(it => ({ ...it }));
+  }
   const produtoId = document.getElementById('vendaProduto')?.value;
   const qtd = parseInt(document.getElementById('vendaQtd')?.value || '0', 10);
+  const produto = produtos.find(p => String(p.id) === String(produtoId));
+  if (produto && qtd > 0) {
+    return [{
+      produto_id: parseInt(produto.id, 10),
+      nome: produto.nome,
+      quantidade: qtd,
+      preco_unitario: Number(produto.preco)
+    }];
+  }
+  return [];
+}
+
+function renderizarItensVenda() {
+  const container = document.getElementById('vendaItensContainer');
+  const tbody = document.getElementById('vendaItensBody');
+  if (!container || !tbody) return;
+
+  if (itensVendaCarrinho.length === 0) {
+    container.style.display = 'none';
+    tbody.innerHTML = '';
+    atualizarResumoVenda();
+    return;
+  }
+
+  container.style.display = 'block';
+  tbody.innerHTML = itensVendaCarrinho.map((item, idx) => `
+    <tr>
+      <td><strong>${escapeHTML(item.nome)}</strong></td>
+      <td>${item.quantidade}</td>
+      <td>${formatarMoeda(item.preco_unitario)}</td>
+      <td><strong>${formatarMoeda(item.preco_unitario * item.quantidade)}</strong></td>
+      <td style="text-align:center;">
+        <button type="button" class="btn-icon delete" onclick="removerItemVenda(${idx})" title="Remover item">&times;</button>
+      </td>
+    </tr>
+  `).join('');
+  atualizarResumoVenda();
+}
+
+function adicionarItemVenda() {
+  const produtoId = document.getElementById('vendaProduto')?.value;
+  const qtd = Math.max(1, parseInt(document.getElementById('vendaQtd')?.value || '1', 10));
+  const produto = produtos.find(p => String(p.id) === String(produtoId));
+
+  if (!produto) {
+    mostrarToast('Selecione um produto v?lido antes de adicionar ? lista.', 'error');
+    document.getElementById('vendaProdutoBusca')?.focus();
+    return;
+  }
+
+  const existente = itensVendaCarrinho.find(i => String(i.produto_id) === String(produto.id));
+  if (existente) {
+    existente.quantidade += qtd;
+  } else {
+    itensVendaCarrinho.push({
+      produto_id: parseInt(produto.id, 10),
+      nome: produto.nome,
+      quantidade: qtd,
+      preco_unitario: Number(produto.preco)
+    });
+  }
+
+  const buscaEl = document.getElementById('vendaProdutoBusca');
+  const hiddenEl = document.getElementById('vendaProduto');
+  const qtdEl = document.getElementById('vendaQtd');
+  if (buscaEl) buscaEl.value = '';
+  if (hiddenEl) hiddenEl.value = '';
+  if (qtdEl) qtdEl.value = '1';
+
+  renderizarItensVenda();
+  if (buscaEl) buscaEl.focus();
+}
+
+function removerItemVenda(index) {
+  itensVendaCarrinho.splice(index, 1);
+  renderizarItensVenda();
+}
+
+function atualizarResumoVenda() {
+  const itens = obterItensParaCalculoVenda();
   const associadoId = document.getElementById('vendaAssociado')?.value;
   const resumoWrap = document.getElementById('vendaResumoWrap');
 
-  const produto = produtos.find(p => String(p.id) === String(produtoId));
-  if (!produto || !qtd) {
+  if (!itens.length) {
     if (resumoWrap) resumoWrap.style.display = 'none';
     atualizarRestantePagamento();
     return;
   }
 
-  const subtotal = Number(produto.preco) * qtd;
+  const subtotal = itens.reduce((acc, it) => acc + (Number(it.preco_unitario) * Number(it.quantidade)), 0);
   const temDescontoAssoc = !!associadoId;
   const descontoAssoc = temDescontoAssoc ? subtotal * 0.10 : 0;
 
@@ -2132,18 +2216,8 @@ function atualizarResumoVenda() {
   const tipoDesc = tipoDescEl ? tipoDescEl.value : 'valor';
   const valDescManual = valDescEl ? (parseFloat(valDescEl.value) || 0) : 0;
 
-  let descontoManual = 0;
-  if (tipoDesc === 'porcentagem') {
-    descontoManual = subtotal * (valDescManual / 100);
-  } else {
-    descontoManual = valDescManual;
-  }
-
-  let totalDescontos = descontoAssoc + descontoManual;
-  if (totalDescontos > subtotal) {
-    totalDescontos = subtotal;
-  }
-
+  let descontoManual = tipoDesc === 'porcentagem' ? subtotal * (valDescManual / 100) : valDescManual;
+  let totalDescontos = Math.min(subtotal, descontoAssoc + descontoManual);
   const total = Math.max(0, subtotal - totalDescontos);
 
   const subtotalEl = document.getElementById('vendaResumoSubtotal');
@@ -2166,7 +2240,6 @@ function atualizarResumoVenda() {
   if (totalEl) totalEl.innerText = formatarMoeda(total);
 
   if (resumoWrap) resumoWrap.style.display = 'block';
-
   atualizarRestantePagamento();
 }
 
@@ -2483,20 +2556,18 @@ function addUsuario(e) {
 function addVenda(e) {
   e.preventDefault();
   const id = document.getElementById('vendaId').value;
-  const produtoId = document.getElementById('vendaProduto').value;
+  const itens = obterItensParaCalculoVenda();
 
-  if (!produtoId) {
-    mostrarToast('Selecione um produto válido na lista de sugestões.', 'error');
-    document.getElementById('vendaProdutoBusca').focus();
+  if (!itens.length) {
+    mostrarToast('Selecione um produto v?lido ou adicione itens ? venda.', 'error');
+    document.getElementById('vendaProdutoBusca')?.focus();
     return;
   }
 
-  const qtd = Math.max(1, parseInt(document.getElementById('vendaQtd').value, 10) || 1);
   const associadoIdRaw = document.getElementById('vendaAssociado').value;
-  const associadoId = associadoIdRaw ? parseInt(associadoIdRaw) : null;
+  const associadoId = associadoIdRaw ? parseInt(associadoIdRaw, 10) : null;
 
-  const produto = produtos.find(p => String(p.id) === String(produtoId));
-  const subtotal = produto ? Number(produto.preco) * qtd : 0;
+  const subtotal = itens.reduce((acc, it) => acc + (Number(it.preco_unitario) * Number(it.quantidade)), 0);
   const percentualDesconto = associadoId ? 10 : 0;
   const descontoAssoc = subtotal * (percentualDesconto / 100);
 
@@ -2505,16 +2576,8 @@ function addVenda(e) {
   const tipoDesconto = tipoDescEl ? tipoDescEl.value : 'valor';
   const valDescManualInput = valDescEl ? (parseFloat(valDescEl.value) || 0) : 0;
 
-  let descontoManual = 0;
-  if (tipoDesconto === 'porcentagem') {
-    descontoManual = subtotal * (valDescManualInput / 100);
-  } else {
-    descontoManual = valDescManualInput;
-  }
-
-  let totalDescontos = descontoAssoc + descontoManual;
-  if (totalDescontos > subtotal) totalDescontos = subtotal;
-
+  let descontoManual = tipoDesconto === 'porcentagem' ? subtotal * (valDescManualInput / 100) : valDescManualInput;
+  let totalDescontos = Math.min(subtotal, descontoAssoc + descontoManual);
   const total = Math.max(0, Math.round((subtotal - totalDescontos) * 100) / 100);
 
   const pagamentos = coletarPagamentos();
@@ -2525,28 +2588,38 @@ function addVenda(e) {
   const somaPagamentos = Math.round(pagamentos.reduce((acc, p) => acc + p.valor, 0) * 100) / 100;
   if (Math.abs(somaPagamentos - total) > 0.02) {
     mostrarToast(
-      `A soma dos pagamentos (${formatarMoeda(somaPagamentos)}) não bate com o total da venda (${formatarMoeda(total)}).`,
+      `A soma dos pagamentos (${formatarMoeda(somaPagamentos)}) n?o bate com o total da venda (${formatarMoeda(total)}).`,
       'error'
     );
     return;
   }
 
+  const qtdTotal = itens.reduce((acc, it) => acc + Number(it.quantidade), 0);
   const payload = {
     cliente: document.getElementById('vendaCliente').value,
-    produto_id: parseInt(produtoId),
-    quantidade: qtd,
+    comprador: document.getElementById('vendaCliente').value,
+    produto_id: itens[0].produto_id,
+    quantidade: qtdTotal,
+    itens: itens.map(it => ({
+      produto_id: it.produto_id,
+      quantidade: it.quantidade,
+      preco_unitario: it.preco_unitario
+    })),
     forma_pagamento: pagamentos.map(p => p.forma_pagamento).join(' + '),
     pagamentos,
     associado_id: associadoId,
     desconto_percentual: percentualDesconto,
     tipo_desconto: tipoDesconto,
     desconto_manual: valDescManualInput,
-    preco_total: total
+    preco_total: total,
+    valor_total: total
   };
 
   const endpoint = id ? `${API_URLS.venda}/${id}` : API_URLS.venda;
   salvarNoBanco(endpoint, payload, e, id ? 'PUT' : 'POST', 'venda');
   document.getElementById('vendaId').value = '';
+  itensVendaCarrinho = [];
+  renderizarItensVenda();
 }
 
 function logout() {

@@ -13,7 +13,7 @@
   <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" integrity="sha384-AMJcAgMUmNt1Zo4ranquGLeT5m7yOrVbtNsNk0oZohvxqKk6RRzXHqlEaS9gFXR7" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'">
 
   <link rel="stylesheet" href="/static/css/style.css?v=2">
-  <script src="/static/js/script.js?v=20261124" defer></script>
+  <script src="/static/js/script.js?v=20261201" defer></script>
 </head>
 <body class="auth-loading">
 
@@ -539,14 +539,35 @@
 
           <div class="form-group">
             <label>Produto Selecionado</label>
-            <input type="text" id="vendaProdutoBusca" class="form-control" placeholder="Digite pra buscar..." list="vendaProdutoList" autocomplete="off" required oninput="resolverProdutoBusca()">
+            <input type="text" id="vendaProdutoBusca" class="form-control" placeholder="Digite pra buscar..." list="vendaProdutoList" autocomplete="off" oninput="resolverProdutoBusca()">
             <datalist id="vendaProdutoList"></datalist>
             <input type="hidden" id="vendaProduto">
           </div>
 
           <div class="form-group">
             <label>Quantidade</label>
-            <input type="number" id="vendaQtd" class="form-control" value="1" min="1" required oninput="atualizarResumoVenda()" onkeydown="if(event.key==='Enter'){event.preventDefault(); document.getElementById('vendaSubmitBtn').click();}">
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+              <input type="number" id="vendaQtd" class="form-control" value="1" min="1" oninput="atualizarResumoVenda()" onkeydown="if(event.key==='Enter'){event.preventDefault(); adicionarItemVenda();}">
+              <button type="button" class="btn btn-outline" onclick="adicionarItemVenda()" style="white-space:nowrap; padding:0.65rem 0.95rem;">+ Adicionar Produto</button>
+            </div>
+          </div>
+
+          <div class="form-group full" id="vendaItensContainer" style="display:none;">
+            <label>Produtos na Venda <span style="text-transform:none;font-weight:500;">(multi-itens)</span></label>
+            <div class="table-responsive" style="border:1px solid rgba(255,255,255,0.08); border-radius:10px; overflow:hidden;">
+              <table class="data-table" style="margin:0;">
+                <thead>
+                  <tr>
+                    <th>Produto</th>
+                    <th style="width:90px;">Qtd</th>
+                    <th style="width:120px;">Unit?rio</th>
+                    <th style="width:120px;">Subtotal</th>
+                    <th style="width:70px; text-align:center;">A??o</th>
+                  </tr>
+                </thead>
+                <tbody id="vendaItensBody"></tbody>
+              </table>
+            </div>
           </div>
 
           <div class="form-group">
