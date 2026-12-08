@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Joalheria | Sistema de Gestão</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -98,6 +99,13 @@
       overflow-x: hidden;
       position: relative;
       transition: background-color 0.4s var(--ease), color 0.4s var(--ease);
+      background-image:
+        linear-gradient(rgba(9, 9, 15, 0.78), rgba(9, 9, 15, 0.78)),
+        url('/static/img/joalheria-principal.png');
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: cover;
+      background-attachment: fixed;
     }
  
     ::selection { background: var(--primary); color: #fff; }
@@ -863,7 +871,6 @@
       cursor: pointer;
     }
     .product-detail-trigger::after { content: ''; position: absolute; inset: 0; }
-    .product-detail-trigger:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
     .product-item .product-add-btn { position: relative; z-index: 1; }
     .product-price { font-family: 'Nunito', 'Arial Rounded MT Bold', sans-serif; font-size: 1.5rem; color: var(--text-main); margin-top: 4px; letter-spacing: 0.02em; }
     .product-sku { font-size: 0.7rem; color: var(--text-dark); }
@@ -1651,6 +1658,68 @@
     }
     body { font-weight: 650; }
     button, input, select, textarea { font-weight: inherit; }
+
+    /* Atividade: fundo, psicologia das cores e alinhamento */
+    body {
+      background-image:
+        linear-gradient(rgba(9, 9, 15, 0.78), rgba(9, 9, 15, 0.78)),
+        url('/static/img/joalheria-principal.png');
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: cover;
+      background-attachment: fixed;
+    }
+
+    .media-experience {
+      width: 100%;
+      max-width: 1660px;
+      margin: 0 auto;
+      padding: 1.5rem 7vw 4rem;
+      display: grid;
+      gap: 1.5rem;
+      text-align: center;
+    }
+    .media-heading { margin: 0 auto 0.25rem; max-width: 760px; }
+    .media-heading span { color: var(--primary); text-transform: uppercase; letter-spacing: .16em; font-size: .72rem; }
+    .media-heading h2 { font-size: clamp(2rem, 4vw, 3rem); margin-top: .35rem; }
+    .media-heading p { color: var(--text-muted); margin-top: .6rem; }
+    .media-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+    .media-section { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.25rem; text-align: left; }
+    .media-section h3 { color: var(--primary); margin-bottom: 1rem; text-align: center; }
+    .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+    .gallery-grid img { width: 100%; height: 130px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border-color); }
+    .gallery-grid img:first-child { grid-column: 1 / -1; height: 170px; }
+    .media-section video { width: 100%; max-height: 220px; border-radius: 12px; background: #050505; }
+    .media-section audio { width: 100%; margin-top: 1.5rem; }
+    .audio-cover { min-height: 170px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(145deg, #c9a227 0%, #4a3820 55%, #111 100%); }
+    .audio-cover strong { color: #fff; font-size: 2rem; letter-spacing: .12em; }
+
+    .contact-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr); gap: 1.5rem; }
+    .contact-form { text-align: left; }
+    .contact-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .contact-info { display: grid; gap: 1rem; align-content: start; }
+    .contact-detail { display: flex; align-items: flex-start; gap: .8rem; padding: .85rem; border-radius: 14px; background: var(--bg-surface-hover); border: 1px solid var(--border-color-soft); }
+    .contact-detail strong { display: block; color: var(--primary); margin-bottom: .2rem; }
+    .contact-detail p { color: var(--text-muted); line-height: 1.45; }
+    .social-links { display: flex; gap: .65rem; flex-wrap: wrap; }
+    .social-links a { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border-color); color: var(--text-main); text-decoration: none; transition: .2s ease; }
+    .social-links a:hover { background: var(--primary); color: #111; transform: translateY(-2px); }
+    .contact-map iframe { width: 100%; height: 280px; border: 0; border-radius: var(--radius-lg); }
+    .faq-grid { display: grid; gap: .7rem; }
+    .faq-grid details { border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-card); padding: .9rem 1rem; }
+    .faq-grid summary { cursor: pointer; color: var(--text-main); font-weight: 800; }
+    .faq-grid details p { color: var(--text-muted); margin-top: .65rem; line-height: 1.55; }
+
+    @media (max-width: 960px) {
+      .media-grid, .contact-layout { grid-template-columns: 1fr; }
+      .gallery-grid img { height: 180px; }
+    }
+    @media (max-width: 620px) {
+      .media-experience { padding-inline: 5vw; }
+      .contact-form .form-row { grid-template-columns: 1fr; }
+      .gallery-grid img, .gallery-grid img:first-child { height: 150px; }
+      body { background-attachment: scroll; }
+    }
   </style>
 </head>
 <body>
@@ -1693,6 +1762,7 @@
         <a class="nav-item" onclick="navigate('guia-brilhar', this)">Guia Brilhar</a>
         <a class="nav-item" onclick="navigate('fale-conosco', this)">Fale Conosco</a>
         <a class="nav-item" onclick="navigate('armarios', this)">Vitrines</a>
+        <a class="nav-item" onclick="navigate('experiencia', this)">Experiência</a>
       </nav>
       <div class="nav-fade right" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
@@ -1710,7 +1780,7 @@
         <span class="cart-badge" id="cartBadge" style="display: none;">0</span>
       </button>
       <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme(this)" aria-label="Alternar tema claro/escuro" title="Alternar tema">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.4 4.4l1.7 1.7M17.9 17.9l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.4 19.6l1.7-1.7M17.9 6.1l1.7-1.7"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.4 4.4l1.7 1.7M17.9 17.9l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.4 19.6l1.7-1.7M17.9 6.1l1.7-1.7"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></svg>
       </button>
       <a href="/login" class="btn-auth" id="authBtn" onclick="handleAdminAccess(event, this)">PAINEL ADMIN</a>
@@ -1969,47 +2039,71 @@
     <!-- 4. FALE CONOSCO / CADASTRO -->
     <section id="fale-conosco" class="view-content">
       <div class="page-title-box reveal">
-        <h2>Cadastre-se / Fale Conosco</h2>
-        <p>Preencha os dados abaixo. Ao clicar em enviar, você será redirecionado para finalizar seu cadastro no Google Forms.</p>
+        <h2>Fale Conosco</h2>
+        <p>Escolha o assunto, envie sua mensagem ou fale diretamente com nossa equipe.</p>
       </div>
- 
+
       <div class="contact-wrap">
-        <div class="grid-2 reveal" style="padding: 0;">
-          <div class="card">
-            <h3 style="font-size: 1.05rem; color: var(--primary); font-weight: 750; margin-bottom: 1.1rem;">Formulário de Cadastro</h3>
- 
+        <div class="contact-layout reveal">
+          <div class="card contact-form">
+            <h3 style="font-size:1.05rem;color:var(--primary);margin-bottom:1.1rem;">Envie uma mensagem</h3>
             <form onsubmit="redirectToGoogleForms(event)">
-              <div class="form-group" style="margin-bottom: 1rem;">
-                <label>Nome Completo</label>
-                <input type="text" id="gf-nome" class="form-control" placeholder="Seu nome" required>
+              <div class="contact-form form-row">
+                <div class="form-group">
+                  <label for="gf-nome">Nome completo</label>
+                  <input type="text" id="gf-nome" class="form-control" placeholder="Seu nome" required>
+                </div>
+                <div class="form-group">
+                  <label for="gf-email">E-mail</label>
+                  <input type="email" id="gf-email" class="form-control" placeholder="seu@email.com" required>
+                </div>
               </div>
- 
-              <div class="form-group" style="margin-bottom: 1rem;">
-                <label>E-mail</label>
-                <input type="email" id="gf-email" class="form-control" placeholder="seu@email.com" required>
+              <div class="form-group" style="margin-top:1rem;">
+                <label for="gf-assunto">Assunto</label>
+                <select id="gf-assunto" class="form-control" required>
+                  <option value="">Selecione um assunto</option>
+                  <option>Produto ou disponibilidade</option>
+                  <option>Joia sob medida</option>
+                  <option>Manutenção e garantia</option>
+                  <option>Cadastro e atendimento</option>
+                </select>
               </div>
- 
-              <div class="form-group" style="margin-bottom: 1.25rem;">
-                <label>Mensagem / Observação</label>
-                <textarea id="gf-mensagem" class="form-control" rows="4" placeholder="Alguma dúvida ou observação?" style="resize: none;"></textarea>
+              <div class="form-group" style="margin:1rem 0 1.25rem;">
+                <label for="gf-mensagem">Mensagem</label>
+                <textarea id="gf-mensagem" class="form-control" rows="5" placeholder="Como podemos ajudar?" required></textarea>
               </div>
- 
-              <button type="submit" class="btn btn-primary" style="width: 100%;">
-                Continuar no Google Forms
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
-              </button>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Enviar pelo Google Forms</button>
             </form>
           </div>
- 
-          <div class="card" style="display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1.25rem;">
-            <h3 style="font-size: 1.05rem; color: var(--primary); font-weight: 750;">Atendimento Rápido via WhatsApp</h3>
-            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
-              Quer tirar dúvidas sobre uma peça ou encomendar uma joia sob medida? Fale diretamente com nossa equipe via WhatsApp.
-            </p>
-            <a href="https://wa.me/5511962660178" target="_blank" class="btn btn-whatsapp">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984 0 1.762.459 3.48 1.333 5.005l-1.417 5.18 5.301-1.39a9.92 9.92 0 0 0 4.77 1.218h.004c5.505 0 9.988-4.478 9.989-9.985 0-2.667-1.037-5.176-2.923-7.062A9.925 9.925 0 0 0 12.012 2z"/></svg>
-              Iniciar Conversa no WhatsApp
-            </a>
+
+          <div class="contact-info reveal">
+            <div class="card">
+              <h3 style="color:var(--primary);margin-bottom:1rem;">Informações de atendimento</h3>
+              <div class="contact-detail"><span aria-hidden="true">📍</span><div><strong>Endereço</strong><p>Rua Exemplo, 000 — Centro, São Paulo - SP</p></div></div>
+              <div class="contact-detail"><span aria-hidden="true">☎</span><div><strong>Telefone</strong><p>(11) 0000-0000</p></div></div>
+              <div class="contact-detail"><span aria-hidden="true">◷</span><div><strong>Horário</strong><p>Segunda a sexta, 10h às 19h<br>Sábado, 10h às 16h</p></div></div>
+              <div class="social-links" aria-label="Redes sociais">
+                <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram">IG</a>
+                <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">FB</a>
+                <a href="https://wa.me/5511962660178" target="_blank" rel="noopener" aria-label="WhatsApp">WA</a>
+              </div>
+            </div>
+            <a href="https://wa.me/5511962660178" target="_blank" rel="noopener" class="btn btn-whatsapp" style="width:100%;justify-content:center;">Atendimento pelo WhatsApp</a>
+          </div>
+        </div>
+
+        <div class="contact-layout reveal">
+          <div class="card contact-map">
+            <h3 style="color:var(--primary);margin-bottom:1rem;">Nossa localização</h3>
+            <iframe title="Mapa da localização da joalheria" loading="lazy" src="https://www.google.com/maps?q=São%20Paulo&output=embed"></iframe>
+          </div>
+          <div class="card">
+            <h3 style="color:var(--primary);margin-bottom:1rem;">Perguntas frequentes</h3>
+            <div class="faq-grid">
+              <details><summary>As joias têm certificado de autenticidade?</summary><p>Sim. Nossas peças acompanham informações de autenticidade e procedência.</p></details>
+              <details><summary>Vocês fazem joias sob medida?</summary><p>Sim. O atendimento pode ajudar com desenhos, materiais e prazo de produção.</p></details>
+              <details><summary>Qual o horário de atendimento?</summary><p>De segunda a sexta, das 10h às 19h, e aos sábados, das 10h às 16h.</p></details>
+            </div>
           </div>
         </div>
       </div>
@@ -2041,6 +2135,45 @@
           <ul class="vitrine-grid" id="vitrineGrid" role="list"></ul>
 
           <div class="paginacao-container" id="paginacaoArmariosPublic"></div>
+        </div>
+      </div>
+    </section>
+ 
+    <!-- 6. EXPERIÊNCIA EM ÁUDIO, VÍDEO E IMAGENS -->
+    <section id="experiencia" class="view-content">
+      <div class="media-experience reveal" aria-label="Experiência em áudio, vídeo e imagens">
+        <div class="media-heading">
+          <span>Experiência Brilhar</span>
+          <h2>Veja, ouça e descubra</h2>
+          <p>Conteúdo organizado em áreas separadas para conhecer a joalheria.</p>
+        </div>
+
+        <div class="media-grid">
+          <section id="imagens" class="media-section" aria-labelledby="galeriaTitulo">
+            <h3 id="galeriaTitulo">Galeria de imagens</h3>
+            <div class="gallery-grid">
+              <img src="/static/img/joalheria-principal.png" alt="Coleção principal da Joalheria Brilhar">
+              <img src="/static/img/colecao.png" alt="Detalhes de joias da coleção">
+              <img src="/static/assets/vitrines-fundo-1774.webp" alt="Vitrine de joias">
+            </div>
+          </section>
+
+          <section id="video" class="media-section" aria-labelledby="videoTitulo">
+            <h3 id="videoTitulo">Vídeo da coleção</h3>
+            <video controls preload="metadata" poster="/static/img/joalheria-principal.png">
+              <source src="/static/video/joia.mp4" type="video/mp4">
+              Seu navegador não suporta vídeo HTML5.
+            </video>
+          </section>
+
+          <section id="audio" class="media-section" aria-labelledby="audioTitulo">
+            <h3 id="audioTitulo">Áudio ambiente</h3>
+            <div class="audio-cover" aria-hidden="true"><strong>BRILHAR</strong></div>
+            <audio controls preload="metadata">
+              <source src="/static/audio/ambiente.wav" type="audio/wav">
+              Seu navegador não aceita a tag audio.
+            </audio>
+          </section>
         </div>
       </div>
     </section>
@@ -2489,6 +2622,7 @@
         const idSeguro = encodeURIComponent(String(c.id));
         html += `<button type="button" class="category-pill ${String(selectedCategoryId) === String(c.id) ? 'active' : ''}" onclick="setCategoryFilter('${idSeguro}')">${escapeHtml(c.nome)}</button>`;
       });
+     
       container.innerHTML = html;
     }
  
@@ -3241,7 +3375,7 @@
           ctx.beginPath();
           ctx.fillStyle = `rgba(${color}, ${alpha})`;
           if (!light && star.layer === 2) {
-            ctx.shadowColor = `rgba(${color}, ${Math.min(alpha + 0.25, 1)})`;
+            ctx.shadowColor = `rgba(${color}, Math.min(alpha + 0.25, 1)`;
             ctx.shadowBlur = star.size * 4 * renderScale;
           } else {
             ctx.shadowBlur = 0;
